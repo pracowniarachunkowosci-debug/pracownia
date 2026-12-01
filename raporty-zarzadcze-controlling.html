@@ -883,6 +883,7 @@
       .footer__bottom { display: block; }
     }
   </style>
+  <link rel="stylesheet" href="/assets/css/report-samples.css" />
 
   <script type="application/ld+json">
 {
@@ -1124,25 +1125,138 @@
 
     <section class="section section--soft" id="przyklad">
       <div class="container">
-        <div class="head">
-          <span class="eyebrow">Raport miesięczny</span>
-          <h2>Co może zawierać miesięczny raport dla zarządu?</h2>
-          <p>Raport powinien być krótki, czytelny i powtarzalny. Nie chodzi o dziesiątki tabel, tylko o kilka danych, które faktycznie zmieniają decyzje.</p>
-        </div>
-        <div class="table-wrap" role="region" aria-label="Przykładowe elementy raportu zarządczego" tabindex="0">
+        <section class="pr-sample" id="przykladowy-raport" data-report-sample aria-labelledby="pr-sample-title">
+          <div class="pr-sample__intro">
+            <p class="pr-sample__eyebrow">Przykładowy raport miesięczny</p>
+            <h2 id="pr-sample-title">Liczby, które pomagają podjąć decyzję.</h2>
+            <p class="pr-sample__lead">Dwa projekty, wynik spółki i stan gotówki w jednym miesiącu. Zobacz, co można odczytać z tych danych i o co warto zapytać przed kolejną decyzją.</p>
+          </div>
+          <div class="pr-sample__card">
+            <p class="pr-sample__data-label">Dane demonstracyjne fikcyjnej spółki usługowej</p>
+            <div class="pr-sample__tabs" data-report-tabs aria-label="Wybierz obszar przykładowego raportu" hidden>
+              <button class="pr-sample__tab" type="button" id="pr-tab-projects" aria-controls="pr-panel-projects">Projekty</button>
+              <button class="pr-sample__tab" type="button" id="pr-tab-result" aria-controls="pr-panel-result">Wynik</button>
+              <button class="pr-sample__tab" type="button" id="pr-tab-cash" aria-controls="pr-panel-cash">Gotówka</button>
+            </div>
+
+            <article class="pr-sample__panel" id="pr-panel-projects" data-report-panel aria-labelledby="pr-projects-title">
+              <h3 id="pr-projects-title">Który projekt zostawia większą marżę?</h3>
+              <p class="pr-sample__context">Marża to tutaj przychód pomniejszony o koszty bezpośrednie projektu, przed pozostałymi kosztami stałymi spółki.</p>
+              <figure class="pr-sample__figure">
+                <figcaption>Marża jako część przychodu projektu. Wspólna skala: 0–100%.</figcaption>
+                <div class="pr-sample__bar-row">
+                  <div class="pr-sample__bar-label"><span>Projekt A</span><strong>45%</strong></div>
+                  <div class="pr-sample__track" aria-hidden="true"><div class="pr-sample__fill" style="--pr-bar:45%"></div></div>
+                  <dl class="pr-sample__values">
+                    <div><dt>Przychód</dt><dd>60&nbsp;000 zł</dd></div>
+                    <div><dt>Koszty bezpośrednie</dt><dd>33&nbsp;000 zł</dd></div>
+                    <div><dt>Marża po tych kosztach</dt><dd>27&nbsp;000 zł</dd></div>
+                  </dl>
+                </div>
+                <div class="pr-sample__bar-row">
+                  <div class="pr-sample__bar-label"><span>Projekt B</span><strong>20%</strong></div>
+                  <div class="pr-sample__track" aria-hidden="true"><div class="pr-sample__fill" style="--pr-bar:20%"></div></div>
+                  <dl class="pr-sample__values">
+                    <div><dt>Przychód</dt><dd>40&nbsp;000 zł</dd></div>
+                    <div><dt>Koszty bezpośrednie</dt><dd>32&nbsp;000 zł</dd></div>
+                    <div><dt>Marża po tych kosztach</dt><dd>8&nbsp;000 zł</dd></div>
+                  </dl>
+                </div>
+                <div class="pr-sample__axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+              </figure>
+              <div class="pr-sample__comments">
+                <div><h4>Co widzimy</h4><p>Oba projekty mają dodatnią marżę po kosztach bezpośrednich. Projekt B zostawia 8&nbsp;000 zł, czyli 20% przychodu, na pokrycie kosztów stałych i wyniku spółki. Projekt A zostawia 27&nbsp;000 zł, czyli 45%.</p></div>
+                <div><h4>Co warto sprawdzić</h4><p>Porównaj faktyczne godziny i dodatkowe zadania z zakresem oraz wyceną projektu B. Zrób to przed decyzją o zmianie zakresu lub ceny. Wyjaśnienie różnicy wymaga kosztów przypisanych do projektów i danych o pracy zespołu.</p></div>
+              </div>
+            </article>
+
+            <article class="pr-sample__panel" id="pr-panel-result" data-report-panel aria-labelledby="pr-result-title">
+              <h3 id="pr-result-title">Co zostaje ze 100&nbsp;000 zł przychodu?</h3>
+              <p class="pr-sample__context">Przychody i koszty dotyczą tego samego miesiąca. Marża projektów jest etapem obliczenia wyniku, a nie dodatkowym kosztem.</p>
+              <figure class="pr-sample__figure">
+                <figcaption>Podział 100&nbsp;000 zł przychodu</figcaption>
+                <div class="pr-sample__stack" aria-hidden="true">
+                  <span class="pr-sample__segment pr-sample__segment--direct" style="--pr-part:65%">65%</span>
+                  <span class="pr-sample__segment pr-sample__segment--fixed" style="--pr-part:20%">20%</span>
+                  <span class="pr-sample__segment pr-sample__segment--result" style="--pr-part:15%">15%</span>
+                </div>
+                <dl class="pr-sample__ledger">
+                  <div><dt>Koszty bezpośrednie projektów</dt><dd>65&nbsp;000 zł · 65%</dd></div>
+                  <div><dt>Pozostałe koszty stałe</dt><dd>20&nbsp;000 zł · 20%</dd></div>
+                  <div class="pr-sample__total"><dt>Wynik operacyjny</dt><dd>15&nbsp;000 zł · 15%</dd></div>
+                </dl>
+                <p class="pr-sample__subtotal">Po kosztach bezpośrednich zostaje <strong>35&nbsp;000 zł marży (35%)</strong>. Po odjęciu 20&nbsp;000 zł pozostałych kosztów stałych wynik operacyjny wynosi <strong>15&nbsp;000 zł</strong>.</p>
+              </figure>
+              <div class="pr-sample__comments">
+                <div><h4>Co widzimy</h4><p>Wynik operacyjny stanowi 15% przychodu. Dodatkowy stały koszt 10&nbsp;000 zł miesięcznie obniżyłby wynik do 5&nbsp;000 zł i 5% przychodu, przy niezmienionej sprzedaży i pozostałych kosztach.</p></div>
+                <div><h4>Co warto sprawdzić</h4><p>Przed przyjęciem nowego stałego wydatku określ, jakie dodatkowe przychody lub oszczędności ma przynieść i kiedy. Ich faktyczny wpływ na wynik wymaga osobnej analizy.</p></div>
+              </div>
+            </article>
+
+            <article class="pr-sample__panel" id="pr-panel-cash" data-report-panel aria-labelledby="pr-cash-title">
+              <h3 id="pr-cash-title">Dodatni wynik i mniej gotówki na rachunku.</h3>
+              <p class="pr-sample__context">Wynik operacyjny: +15&nbsp;000 zł. Zmiana gotówki w tym samym miesiącu: −10&nbsp;000 zł.</p>
+              <figure class="pr-sample__figure">
+                <figcaption>Stan gotówki. Wspólna skala: 0–40 tys. zł.</figcaption>
+                <div class="pr-sample__bar-row">
+                  <div class="pr-sample__bar-label"><span>Początek miesiąca</span><strong>40&nbsp;000 zł</strong></div>
+                  <div class="pr-sample__track" aria-hidden="true"><div class="pr-sample__fill" style="--pr-bar:100%"></div></div>
+                </div>
+                <div class="pr-sample__bar-row">
+                  <div class="pr-sample__bar-label"><span>Koniec miesiąca</span><strong>30&nbsp;000 zł</strong></div>
+                  <div class="pr-sample__track" aria-hidden="true"><div class="pr-sample__fill" style="--pr-bar:75%"></div></div>
+                </div>
+                <div class="pr-sample__axis" aria-hidden="true"><span>0 zł</span><span>20 tys. zł</span><span>40 tys. zł</span></div>
+              </figure>
+              <dl class="pr-sample__ledger">
+                <div><dt>Wpływy od klientów w miesiącu</dt><dd>75&nbsp;000 zł</dd></div>
+                <div><dt>Płatności za koszty miesiąca</dt><dd>85&nbsp;000 zł</dd></div>
+                <div class="pr-sample__total"><dt>Zmiana gotówki</dt><dd>−10&nbsp;000 zł</dd></div>
+                <div><dt>Należności na koniec miesiąca</dt><dd>25&nbsp;000 zł</dd></div>
+              </dl>
+              <div class="pr-sample__comments">
+                <div><h4>Co widzimy</h4><p>25&nbsp;000 zł przychodów czeka jeszcze na zapłatę, a wszystkie koszty miesiąca zostały opłacone. Dlatego dodatni wynik nie przełożył się na wzrost gotówki. Należności nie muszą być przeterminowane.</p></div>
+                <div><h4>Co warto sprawdzić</h4><p>Zestaw terminy faktur i spodziewanych wpłat z wynagrodzeniami oraz kolejnymi płatnościami. Ustal, kto sprawdza spływ należności i kontaktuje się z klientami w razie potrzeby.</p></div>
+              </div>
+            </article>
+
+            <div class="pr-sample__notes">
+              <p>Jeden miesiąc, kwoty netto. Uproszczony przykład bez VAT, podatku dochodowego, inwestycji i finansowania. Zakres raportowania uzgadniamy indywidualnie.</p>
+              <details class="pr-sample__details">
+                <summary>Założenia i powiązania między danymi</summary>
+                <ul>
+                  <li>Projekty A i B składają się na 100&nbsp;000 zł przychodu, 65&nbsp;000 zł kosztów bezpośrednich i 35&nbsp;000 zł marży po tych kosztach.</li>
+                  <li>Marża projektów nie obejmuje 20&nbsp;000 zł pozostałych kosztów stałych. Po ich odjęciu wynik operacyjny wynosi 15&nbsp;000 zł.</li>
+                  <li>Na początku miesiąca nie ma należności. Z przychodu 100&nbsp;000 zł klienci zapłacili 75&nbsp;000 zł; na koniec pozostaje 25&nbsp;000 zł należności.</li>
+                  <li>Wszystkie koszty miesiąca zostały opłacone: 65&nbsp;000 zł kosztów bezpośrednich i 20&nbsp;000 zł pozostałych kosztów stałych.</li>
+                  <li>Gotówka: 40&nbsp;000 zł na początku + 75&nbsp;000 zł wpływów − 85&nbsp;000 zł płatności = 30&nbsp;000 zł na koniec.</li>
+                  <li>Ocena przyczyn różnic między projektami wymaga informacji o przypisanych kosztach, zakresie prac i godzinach zespołu.</li>
+                </ul>
+              </details>
+            </div>
+          </div>
+          <div class="pr-sample__scope">
+            <details class="pr-sample__details">
+              <summary>Co może obejmować pełny raport dla zarządu?</summary>
+              <p>Przykład powyżej dotyczy jednego miesiąca. Szerszy raport może obejmować także porównania okresów, plan i odchylenia — zależnie od pytań zarządu i dostępnych danych.</p>
+              <div class="pr-sample__table-wrap" role="region" aria-label="Możliwy zakres raportu; tabela przewijana poziomo na małych ekranach" tabindex="0">
           <table>
+            <caption>Możliwe elementy raportowania — zakres do indywidualnego uzgodnienia</caption>
             <thead>
-              <tr><th>Element raportu</th><th>Co pokazuje?</th><th>Jak może pomóc zarządowi?</th></tr>
+              <tr><th scope="col">Element raportu</th><th scope="col">Co pokazuje?</th><th scope="col">Jak może pomóc zarządowi?</th></tr>
             </thead>
             <tbody>
               <tr><td><strong>Wynik miesiąca</strong></td><td>Przychody, koszty, marża, wynik operacyjny i porównanie z poprzednim okresem.</td><td>Pomaga ocenić, czy firma zarabia na działalności podstawowej.</td></tr>
               <tr><td><strong>Cash-flow</strong></td><td>Stan gotówki, spodziewane wpływy i wydatki, podatki, wynagrodzenia i większe płatności.</td><td>Pomaga planować płynność i unikać zaskoczeń na rachunku bankowym.</td></tr>
-              <tr><td><strong>Należności</strong></td><td>Kontrahenci zalegający z płatnością, terminy, kwoty i struktura przeterminowania.</td><td>Wskazuje, gdzie trzeba przyspieszyć windykację lub zmienić warunki handlowe.</td></tr>
-              <tr><td><strong>Koszty</strong></td><td>Koszty według kategorii, projektów, zespołów lub kanałów sprzedaży.</td><td>Pokazuje, które obszary rosną szybciej niż przychody.</td></tr>
+              <tr><td><strong>Należności</strong></td><td>Otwarte faktury, terminy płatności, kwoty i ewentualne przeterminowanie.</td><td>Pomaga zaplanować spływ należności i ustalić, które płatności wymagają kontaktu z klientem.</td></tr>
+              <tr><td><strong>Koszty</strong></td><td>Koszty według kategorii, projektów, zespołów lub kanałów sprzedaży.</td><td>Przy porównaniu kolejnych okresów pomaga sprawdzić, które koszty zmieniają się szybciej niż przychody.</td></tr>
               <tr><td><strong>KPI i odchylenia</strong></td><td>Wybrane wskaźniki oraz różnice względem planu lub poprzednich miesięcy.</td><td>Pomaga szybko wychwycić zmiany, które wymagają decyzji zarządu.</td></tr>
             </tbody>
           </table>
-        </div>
+              </div>
+            </details>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -1150,8 +1264,8 @@
       <div class="container">
         <div class="head">
           <span class="eyebrow">Panel demonstracyjny</span>
-          <h2>Zobacz raportowanie zarządcze w praktyce.</h2>
-          <p>Demo pokazuje przykładowy sposób pracy z danymi zarządczymi. Wszystkie firmy, kwoty i dokumenty widoczne w panelu są fikcyjne i służą wyłącznie prezentacji układu raportowania.</p>
+          <h2>Zobacz także pełny panel demonstracyjny.</h2>
+          <p>Chcesz poznać szerszy układ raportowania? Panel pokazuje osobny zestaw fikcyjnych danych, inny niż przykład powyżej. Wszystkie firmy, kwoty i dokumenty służą wyłącznie prezentacji i nie pochodzą od klientów Pracowni.</p>
         </div>
         <div class="grid grid--3">
           <article class="card service">
@@ -1176,7 +1290,7 @@
         <div class="cta-band" style="margin-top:28px;">
           <div>
             <h3>Otwórz przykładowy panel i sprawdź układ danych.</h3>
-            <p>Panel demonstracyjny otworzy się w nowej karcie. To fikcyjny zestaw danych, przygotowany po to, żeby pokazać logikę raportowania zarządczego.</p>
+            <p>Panel demonstracyjny otworzy się w nowej karcie. Jego osobny zestaw fikcyjnych danych nie odwzorowuje kwot z powyższego przykładu.</p>
           </div>
           <a class="btn btn--yellow js-track-demo" href="https://pracowniarachunkowosci-debug.github.io/Accounting-Office-Automation/demo.html" target="_blank" rel="noopener noreferrer">Otwórz demonstracyjny panel klienta</a>
         </div>
@@ -1467,5 +1581,6 @@
     data-privacy-url="https://pracowniarachunkowosci.pl/polityka-prywatnosci.html"
     data-bottom="104px"
   ></script>
+  <script src="/assets/js/report-samples.js" defer></script>
 </body>
 </html>
