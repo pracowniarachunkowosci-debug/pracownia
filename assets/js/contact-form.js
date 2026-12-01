@@ -17,27 +17,61 @@
 
   function initForm(form, contract) {
     var service = form.dataset.contactForm === 'home' ? new URLSearchParams(window.location.search).get('service') : null;
-    var fromFinance = service === 'zewnetrzny-dzial-finansowy';
-    var fromTransfer = service === 'zmiana-biura-2027';
-    var source = fromTransfer ? 'zmiana-biura-2027' : (fromFinance ? 'zewnetrzny-dzial-finansowy' : contract.source);
+    var contexts = {
+      'zewnetrzny-dzial-finansowy': {
+        source: 'zewnetrzny-dzial-finansowy',
+        label: 'Zapytanie o zewnętrzny dział finansowy',
+        topic: 'Zewnętrzny dział finansowy',
+        subject: 'Zewnętrzny dział finansowy - nowe zapytanie',
+        className: 'hp-contact--zdf',
+        note: 'Zapytanie o zewnętrzny dział finansowy. Pełna księgowość: zgłoszenia na start od stycznia 2027, z terminem potwierdzanym po ocenie dokumentów. Raportowanie, controlling i audyt możemy omówić osobno.'
+      },
+      'zmiana-biura-2027': {
+        source: 'zmiana-biura-2027',
+        label: 'Zmiana biura rachunkowego od stycznia 2027',
+        topic: 'Zmiana biura rachunkowego',
+        subject: 'Zmiana biura rachunkowego od stycznia 2027 - nowe zapytanie',
+        className: 'hp-contact--transfer',
+        note: 'Zgłoszenie na pełną księgowość od stycznia 2027. Opisz spółkę, skalę operacji i stan ksiąg. Termin i zakres potwierdzamy indywidualnie. Sprawozdanie i CIT-8 za 2026 spółka ustala z dotychczasową obsługą; Pracownia nie przejmuje tych zadań. Audyt, weryfikację ksiąg i korekty wyceniamy osobno.'
+      },
+      'uslugi-b2b': {
+        label: 'Wycena księgowości firmy usługowej',
+        topic: 'Księgowość firmy usługowej',
+        subject: 'Księgowość firmy usługowej - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Opisz usługi spółki, sposób rozliczania projektów lub abonamentów, liczbę dokumentów, waluty i zatrudnienie. Napisz, czy potrzebujesz raportów o rentowności oraz kiedy chcesz rozpocząć współpracę. Zakres, cenę i termin potwierdzimy po poznaniu sytuacji firmy.'
+      },
+      'wycena-spolki': {
+        label: 'Wstępna wycena księgowości spółki',
+        topic: 'Wycena księgowości spółki',
+        subject: 'Wycena księgowości spółki - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Do wstępnej wyceny podaj branżę, liczbę dokumentów i rachunków bankowych, waluty, zatrudnienie oraz oczekiwany zakres raportowania. Przy zmianie biura opisz też stan ksiąg i planowany termin przejęcia. Jeśli nie znasz wszystkich liczb, podaj przybliżenia.'
+      }
+    };
+    var context = Object.prototype.hasOwnProperty.call(contexts, service) ? contexts[service] : null;
+    // New inquiry contexts change the email topic and instructions only; keep existing analytics sources.
+    var source = context && context.source ? context.source : contract.source;
     if (form.elements.inquiry_source) form.elements.inquiry_source.value = source;
-    if (fromFinance || fromTransfer) {
-      form.setAttribute('aria-label', fromTransfer ? 'Zmiana biura rachunkowego od stycznia 2027' : 'Zapytanie o zewnętrzny dział finansowy');
+    if (context) {
+      form.setAttribute('aria-label', context.label);
       var note = document.querySelector('.hp-form-note');
       if (note) note.setAttribute('tabindex', '-1');
       function showContact() {
         // Avoid a long smooth scroll through the homepage; do not interrupt someone already using it.
         if (!note || window.location.hash !== '#kontakt' || document.activeElement !== document.body) return;
-        document.getElementById('kontakt').scrollIntoView({behavior: 'instant', block: 'start'});
+        var contactSection = document.getElementById('kontakt');
+        if (!contactSection) return;
+        contactSection.scrollIntoView({behavior: 'instant', block: 'start'});
         note.focus({preventScroll: true});
       }
       if (document.readyState === 'complete') showContact();
       else window.addEventListener('load', showContact, {once: true});
-      if (form.elements.topic) form.elements.topic.value = fromTransfer ? 'Zmiana biura rachunkowego' : 'Zewnętrzny dział finansowy';
-      if (form.elements.subject) form.elements.subject.value = fromTransfer ? 'Zmiana biura rachunkowego od stycznia 2027 - nowe zapytanie' : 'Zewnętrzny dział finansowy - nowe zapytanie';
+      if (form.elements.topic) form.elements.topic.value = context.topic;
+      if (form.elements.subject) form.elements.subject.value = context.subject;
       var contact = document.querySelector('.hp-contact');
-      if (contact) contact.classList.add(fromTransfer ? 'hp-contact--transfer' : 'hp-contact--zdf');
-      if (note) note.textContent = fromTransfer ? 'Zgłoszenie na pełną księgowość od stycznia 2027. Opisz spółkę, skalę operacji i stan ksiąg. Termin i zakres potwierdzamy indywidualnie. Sprawozdanie i CIT-8 za 2026 spółka ustala z dotychczasową obsługą; Pracownia nie przejmuje tych zadań. Audyt, weryfikację ksiąg i korekty wyceniamy osobno.' : 'Zapytanie o zewnętrzny dział finansowy. Pełna księgowość: zgłoszenia na start od stycznia 2027, z terminem potwierdzanym po ocenie dokumentów. Raportowanie, controlling i audyt możemy omówić osobno.';
+      if (contact) contact.classList.add(context.className);
+      if (note) note.textContent = context.note;
     }
     // Without these APIs the unchanged action/method still submit directly to Web3Forms.
     if (!window.fetch || !window.FormData || !window.AbortController) return;
