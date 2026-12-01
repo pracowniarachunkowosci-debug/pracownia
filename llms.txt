@@ -1,6 +1,6 @@
 # Pracownia Rachunkowości
 
-> Pracownia Rachunkowości to biuro rachunkowe online dla spółek z o.o. z całej Polski, z siedzibą we Wrocławiu. Firma specjalizuje się w pełnej księgowości, raportach zarządczych, controllingu, estońskim CIT, KSeF, e-commerce, obsłudze księgowej fundacji rodzinnych oraz bezpiecznym przejmowaniu księgowości po poprzednim biurze.
+> Pracownia Rachunkowości to biuro rachunkowe online dla spółek z o.o. z całej Polski, z siedzibą we Wrocławiu. Oferta obejmuje pełną księgowość spółek usługowych B2B, IT i firm w modelu subskrypcyjnym, raporty zarządcze, controlling i estoński CIT. W serwisie dostępne są również usługi związane z KSeF, e-commerce, fundacjami rodzinnymi oraz przejmowaniem księgowości po poprzednim biurze.
 
 ## Najważniejsze informacje
 
@@ -17,6 +17,7 @@
 - [Strona główna](https://pracowniarachunkowosci.pl/): informacje o firmie, usługach, procesie współpracy, opiniach klientów i kontakcie
 - [Oferta](https://pracowniarachunkowosci.pl/oferta.html): zakres usług księgowych i dodatkowych
 - [Księgowość dla spółek z o.o.](https://pracowniarachunkowosci.pl/ksiegowosc-spolka-z-oo.html): pełna księgowość, podatki, sprawozdania, raporty i komunikacja z zarządem
+- [Księgowość firm usługowych B2B i IT](https://pracowniarachunkowosci.pl/ksiegowosc-firm-uslugowych.html): oferta dla spółek usługowych, software house, agencji, firm konsultingowych i modeli subskrypcyjnych; kontrakty, projekty, rozrachunki, waluty, rentowność i dane do wyceny; raportowanie w uzgodnionym zakresie
 - [Księgowość online dla spółek z o.o.](https://pracowniarachunkowosci.pl/ksiegowosc-online-spolka-z-oo.html): model współpracy zdalnej, elektroniczny obieg dokumentów i komunikacja; zakres oraz pakiety na stronie księgowości spółki z o.o.
 - [Księgowość e-commerce i VAT OSS](https://pracowniarachunkowosci.pl/ksiegowosc-ecommerce.html): obsługa sklepów internetowych i marketplace, KSeF, operatorzy płatności, rozrachunki, marża i cash-flow
 - [Zmiana biura rachunkowego](https://pracowniarachunkowosci.pl/zmiana-biura-rachunkowego.html): główna strona usługi przejęcia pełnej księgowości od stycznia 2027; termin i zakres potwierdzane indywidualnie, audyt i zaległości wyceniane osobno, Pracownia nie podejmuje się sporządzenia ani podpisania sprawozdania finansowego ani przygotowania CIT-8 za 2026; wykonanie tych obowiązków spółka musi ustalić z dotychczasową obsługą
@@ -30,8 +31,10 @@
 
 ## Wybrane artykuły eksperckie
 
-- [Zmiana biura rachunkowego krok po kroku](https://pracowniarachunkowosci.pl/blog/zmiana-biura.html): poradnik przekazania dokumentów i przygotowania zmiany na przełomie 2026/2027
+- [Zmiana biura rachunkowego krok po kroku](https://pracowniarachunkowosci.pl/blog/zmiana-biura.html): poradnik przekazania ksiąg, dokumentów i danych, podziału obowiązków oraz przygotowania zmiany na przełomie 2026/2027
 
+- [Ile kosztuje księgowość spółki z o.o.?](https://pracowniarachunkowosci.pl/blog/ile-kosztuje-ksiegowosc-spolki-z-oo.html): czynniki ceny, porównanie zakresów spółki usługowej i handlowej oraz dane do wyceny
+- [Raporty zarządcze i KPI — przykład spółki usługowej](https://pracowniarachunkowosci.pl/blog/controlling-kpi.html): demonstracyjny raport marży, wyniku i gotówki oraz decyzje na podstawie liczb; odnośnik do istniejącego demo
 - [Jak wybrać biuro rachunkowe dla spółki z o.o.?](https://pracowniarachunkowosci.pl/blog/jak-wybrac-biuro-rachunkowe-dla-spolki-z-oo.html)
 - [Raport miesięczny dla zarządu spółki z o.o.](https://pracowniarachunkowosci.pl/blog/raport-miesieczny-dla-zarzadu-spolki-z-oo.html)
 - [Spółka na estońskim CIT — co kontrolować co miesiąc?](https://pracowniarachunkowosci.pl/blog/spolka-na-estonskim-cit-co-kontrolowac.html)

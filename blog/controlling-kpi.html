@@ -50,7 +50,7 @@
   <meta property="og:image" content="https://pracowniarachunkowosci.pl/blog/raporty-kpi-canva.png" />
   <meta property="article:author" content="Łukasz Sołtys" />
   <meta property="article:published_time" content="2025-10-22" />
-  <meta property="article:modified_time" content="2026-05-24" />
+  <meta property="article:modified_time" content="2026-12-01" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Raporty zarządcze dla spółki z o.o. – KPI i cash flow" />
   <meta name="twitter:description" content="Co zarząd powinien widzieć co miesiąc: wynik, marżę, cash flow, należności, zobowiązania i koszty." />
@@ -464,6 +464,37 @@
       color: #374151;
       font-size: 16px;
     }
+    .article-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line-soft);
+      border-radius: 18px;
+      margin: 20px 0;
+      background: #fff;
+    }
+    .article-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .article-table th,
+    .article-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      vertical-align: top;
+      font-size: 16px;
+      line-height: 1.55;
+      color: #374151;
+    }
+    .article-table thead th {
+      background: var(--navy);
+      color: #fff;
+    }
+    .article-table tbody th {
+      color: var(--navy);
+    }
+    .article-table tr:last-child > * {
+      border-bottom: 0;
+    }
     .warning {
       padding: 18px;
       border-radius: 18px;
@@ -875,7 +906,7 @@
       "logo":{"@type":"ImageObject","url":"https://pracowniarachunkowosci.pl/ig-image.jpg"}
     },
     "datePublished":"2025-10-22",
-    "dateModified":"2026-05-24",
+    "dateModified":"2026-12-01",
     "mainEntityOfPage":"https://pracowniarachunkowosci.pl/blog/controlling-kpi.html"
   }
   </script>
@@ -974,7 +1005,7 @@
             zobowiązaniach i rentowności. Właśnie temu służą raporty zarządcze i KPI.
           </p>
 
-          <div class="article-meta"><span>Autor: Łukasz Sołtys</span><span>Publikacja: <time datetime="2025-10-22">22 października 2025</time></span><span>Aktualizacja: <time datetime="2026-05-24">24 maja 2026</time></span></div>
+          <div class="article-meta"><span>Autor: Łukasz Sołtys</span><span>Publikacja: <time datetime="2025-10-22">22 października 2025</time></span><span>Aktualizacja: <time datetime="2026-12-01">1 grudnia 2026</time></span></div>
 
           <div class="hero__cta">
             <a class="btn btn--yellow" href="https://calendly.com/pracowniarachunkowosci/30min" target="_blank" rel="noopener noreferrer">Porozmawiajmy o raportach</a>
@@ -1139,35 +1170,40 @@
           </section>
 
           <section id="przyklady">
-            <h2>Przykłady decyzji, które można podjąć dzięki raportom</h2>
-            <p>
-              Raporty zarządcze mają sens wtedy, gdy pomagają w konkretnych sytuacjach. Poniżej kilka przykładów,
-              które często pojawiają się w spółkach z o.o.
-            </p>
-
-            <div class="check-grid">
-              <div class="check-card">
-                <strong>Rosną przychody, ale spada gotówka</strong>
-                <p>Raport pokazuje, że problemem nie jest sprzedaż, tylko wolny spływ należności lub zbyt wysokie zapasy.</p>
-              </div>
-              <div class="check-card">
-                <strong>Jedna usługa wygląda dobrze tylko na papierze</strong>
-                <p>Po doliczeniu kosztów pracy i obsługi okazuje się, że marża jest dużo niższa, niż zakładał zarząd.</p>
-              </div>
-              <div class="check-card">
-                <strong>Koszty stałe rosną szybciej niż sprzedaż</strong>
-                <p>Widać moment, w którym firma musi zwiększyć przychody albo zatrzymać część wydatków.</p>
-              </div>
-              <div class="check-card">
-                <strong>Spółka planuje estoński CIT</strong>
-                <p>Raporty pomagają monitorować wypłaty, cash flow, transakcje ze wspólnikami i ryzyka ukrytych zysków.</p>
-              </div>
+            <h2 id="raport-demonstracyjny">Przykładowy raport miesięczny spółki usługowej</h2>
+            <p>Spójrzmy na jeden miesiąc fikcyjnej spółki realizującej projekty B2B. <strong>To dane demonstracyjne, a nie wyniki klienta Pracowni.</strong> Przykład pokazuje, jak połączyć marżę, koszty i gotówkę w rozmowie o decyzjach.</p>
+            <p>Kwoty przychodów i kosztów są netto. Dla przejrzystości pomijamy VAT, podatek dochodowy, inwestycje i finansowanie. Spółka nie miała należności na początek miesiąca, a wszystkie koszty tego miesiąca zostały opłacone.</p>
+            <div class="article-table-wrap" role="region" aria-labelledby="raport-demonstracyjny" tabindex="0">
+              <table class="article-table">
+                <thead><tr><th scope="col">Pozycja raportu</th><th scope="col">Przykładowy miesiąc</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Przychody z usług</th><td>100&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Bezpośrednie koszty projektów: praca zespołu i podwykonawcy</th><td>65&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Marża po kosztach bezpośrednich</th><td>35&nbsp;000 zł, czyli 35%</td></tr>
+                  <tr><th scope="row">Pozostałe koszty stałe</th><td>20&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Wynik operacyjny</th><td>15&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Wpływy od klientów</th><td>75&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Wydatki na pokrycie kosztów miesiąca</th><td>85&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Gotówka na początek miesiąca</th><td>40&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Gotówka na koniec miesiąca</th><td>30&nbsp;000 zł</td></tr>
+                  <tr><th scope="row">Należności od klientów na koniec miesiąca</th><td>25&nbsp;000 zł</td></tr>
+                </tbody>
+              </table>
             </div>
+            <p>Wynik wynosi 100&nbsp;000 − 65&nbsp;000 − 20&nbsp;000 = <strong>15&nbsp;000 zł</strong>. Gotówka zmienia się inaczej: 40&nbsp;000 + 75&nbsp;000 − 85&nbsp;000 = <strong>30&nbsp;000 zł</strong>. Spółka ma zysk, ale na rachunku jest o 10&nbsp;000 zł mniej, ponieważ 25&nbsp;000 zł przychodów czeka jeszcze na zapłatę.</p>
 
-            <p>
-              Właśnie dlatego raportowanie zarządcze dobrze łączy się z pełną księgowością spółki z o.o. Dane są już
-              w systemie, ale trzeba je uporządkować i przedstawić w sposób, który pomaga zarządzać.
-            </p>
+            <h3>Trzy decyzje na podstawie tych liczb</h3>
+            <ol>
+              <li><strong>Sprawdzić rentowność poszczególnych projektów.</strong> W tym przykładzie projekt A daje 60&nbsp;000 zł przychodu przy 33&nbsp;000 zł kosztów bezpośrednich, czyli 45% marży. Projekt B daje 40&nbsp;000 zł przychodu przy 32&nbsp;000 zł kosztów, czyli 20% marży. W projekcie B warto porównać przepracowane godziny z wyceną i ustalić, czy dodatkowe zadania wymagają osobnego rozliczenia.</li>
+              <li><strong>Ułożyć plan spływu 25&nbsp;000 zł należności.</strong> Zarząd może sprawdzić terminy faktur, wyznaczyć osobę odpowiedzialną za kontakt z klientami i zestawić spodziewane wpłaty z kolejnymi płatnościami. Sama należność nie oznacza jeszcze opóźnienia.</li>
+              <li><strong>Przeliczyć nowy stały wydatek przed jego przyjęciem.</strong> Dodatkowe 10&nbsp;000 zł kosztów miesięcznie zmniejszyłoby wynik z 15&nbsp;000 do 5&nbsp;000 zł przy niezmienionej sprzedaży i pozostałych kosztach. Warto więc sprawdzić, jakie dodatkowe przychody lub oszczędności ma przynieść ten wydatek.</li>
+            </ol>
+
+            <div class="note">
+              <strong>Zobacz, jak można pokazać dane zarządowi</strong>
+              <p>Nasz <a class="js-track-demo" href="https://pracowniarachunkowosci-debug.github.io/Accounting-Office-Automation/demo.html" target="_blank" rel="noopener noreferrer">panel demonstracyjny raportowania</a> przedstawia przykładowy układ kokpitu finansowego. Zawiera osobny zestaw fikcyjnych danych; nie jest raportem klienta ani odwzorowaniem powyższych kwot.</p>
+            </div>
+            <p>Podstawą takiego raportu są dane przypisane do projektów i uzgodnione rozrachunki. Zobacz, jak łączymy je z <a href="/ksiegowosc-firm-uslugowych.html">księgowością firm usługowych</a>.</p>
           </section>
 
           <section id="wdrozenie">
@@ -1394,7 +1430,7 @@
               <li><a href="#ksiegowosc-a-raportowanie">Księgowość a raportowanie</a></li>
               <li><a href="#co-w-raporcie">Co w raporcie?</a></li>
               <li><a href="#kpi">Najważniejsze KPI</a></li>
-              <li><a href="#przyklady">Przykłady decyzji</a></li>
+              <li><a href="#przyklady">Przykład raportu i decyzji</a></li>
               <li><a href="#wdrozenie">Wdrożenie</a></li>
               <li><a href="#bledy">Błędy</a></li>
               <li><a href="#faq">FAQ</a></li>
