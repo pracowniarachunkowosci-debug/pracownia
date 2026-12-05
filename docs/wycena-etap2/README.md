@@ -24,7 +24,7 @@ Zmiana przygotowana do akceptacji właściciela. Nie stanowi zgody na publikacj�
 | Planowane przejście | Orientacyjny bieżący zakres, analiza i wdrożenie do indywidualnej wyceny; po przejściu minimum Rozwój |
 | Nieznane opodatkowanie | Konsultacja, bez automatycznej ceny |
 | E-commerce, w tym model mieszany | Indywidualna ścieżka, bez wyniku cenowego |
-| Kadry | 75 zł netto za osobę miesięcznie, zarówno cywilnoprawne/powołanie, jak i umowa o pracę; naliczane tylko po wyborze obsługi kadr |
+| Kadry | 75 zł netto miesięcznie za osobę objętą obsługą, niezależnie od rodzaju umowy; liczba osób odpowiada czynnościom kadrowo-płacowym w typowym miesiącu |
 | VAT OSS | Standardowy uzgodniony zakres w Rozwoju i Strategii; w Start indywidualna wycena lub zmiana pakietu |
 | Opłata roczna | Jedna opłata według bazowego pakietu w grudniu, 900 / 1400 / 2500 zł netto |
 | Podstawa rocznej opłaty | Wyłącznie pakiet; bez e-commerce, kadr, przelewów, nadwyżek dokumentów i usług zmiennych |
@@ -63,7 +63,7 @@ Wynik wykonanej weryfikacji — 55/55 testów logiki i spójności stawek, oba w
 
 Wszystkie sześć form prawnych sprawdzane jest z każdym pakietem i każdą opcją CIT. Jedynie sp. z o.o. otrzymuje kwoty pakietowe, z zachowaniem wcześniejszych reguł estońskiego CIT i konsultacji przy nieznanym opodatkowaniu. Pozostałe formy nie otrzymują ceny bazowej, sumy ani opłaty rocznej nawet przy przekazaniu wcześniej wybranego pakietu bezpośrednio do modułu obliczeń. Osobna macierz sprawdza indywidualną ścieżkę e-commerce dla każdej formy.
 
-Test spójności potwierdza 75 zł netto miesięcznie za każdą osobę w konfiguracji, opisie usług kadrowych, widocznym FAQ i JSON-LD. Ceny i pozostałe reguły kalkulatora pozostają bez zmian.
+Test spójności potwierdza jedną stawkę 75 zł netto za osobę, jeden wspólny licznik osób objętych obsługą w typowym miesiącu oraz spójność konfiguracji, kalkulatora, opisu usług, FAQ i JSON-LD. Ceny i pozostałe reguły kalkulatora pozostają bez zmian.
 
 ## Testy mobile i desktop
 

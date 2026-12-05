@@ -91,6 +91,6 @@ for file in ROOT.rglob('*'):
     text=file.read_text(encoding='utf-8')
     assert not re.search(r'0[,.](?:90|80|75)\s*(?:zł|PLN)',text),str(file)+' internal rate leak'
     assert '11 zł za przelew' not in text,str(file)+' unapproved transfer rate'
-assert '75 zł netto miesięcznie za osobę' in (ROOT/'oferta.html').read_text(encoding='utf-8')
-assert '75 zł netto miesięcznie za pracownika' in (ROOT/'oferta.html').read_text(encoding='utf-8')
+assert '75 zł netto miesięcznie za osobę objętą obsługą' in (ROOT/'oferta.html').read_text(encoding='utf-8')
+assert '75 zł netto miesięcznie za osobę objętą rozliczeniem' in (ROOT/'oferta.html').read_text(encoding='utf-8')
 print(json.dumps({'baseline':BASE,'files':report,'protectedFiles':'unchanged','internalRates':'absent'},ensure_ascii=False,indent=2))

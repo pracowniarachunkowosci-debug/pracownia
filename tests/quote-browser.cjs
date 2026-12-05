@@ -52,7 +52,7 @@ async function localFile(route) {
       }
       async function next() {await quote.locator('[data-next]').click();}
       async function scale() {
-        for(const [name,value] of Object.entries({purchases:'40',statements:'3',civil:'2',employment:'3',accounts:'2'})) await quote.locator(`[name="${name}"]`).fill(value);
+        for(const [name,value] of Object.entries({purchases:'40',statements:'3',payrollPersons:'5',accounts:'2'})) await quote.locator(`[name="${name}"]`).fill(value);
       }
       async function inspect(label) {
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`overflow ${width} ${label}`);

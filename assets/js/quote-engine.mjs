@@ -59,13 +59,11 @@ export function calculateQuote(input) {
   const manual = ['Zakres dokumentów zakupowych i wyciągów bankowych — limit pakietu i ewentualne nadwyżki wymagają indywidualnej wyceny.'];
   const included = [];
   if (input.payroll) {
-    for (const key of ['civil', 'employment']) {
-      const count = parseCount(input[key]);
-      const amount = count * config.payroll[key];
-      if (!Number.isSafeInteger(amount)) return {status: 'invalid', errors: {[key]: 'Podana liczba jest zbyt duża.'}};
-      if (count) lines.push({label: `${key === 'civil' ? 'Kadry — umowy cywilnoprawne i powołanie' : 'Kadry — umowy o pracę'} (${count} os.)`, amount});
-    }
-    if (!parseCount(input.civil) && !parseCount(input.employment)) included.push('Kadry i płace — wskazano 0 osób, bez naliczenia obsługi pracowników.');
+    const count = parseCount(input.payrollPersons);
+    const amount = count * config.payroll.person;
+    if (!Number.isSafeInteger(amount)) return {status: 'invalid', errors: {payrollPersons: 'Podana liczba jest zbyt duża.'}};
+    if (count) lines.push({label: `Kadry i płace (${count} os.)`, amount});
+    else included.push('Kadry i płace — wskazano 0 osób wymagających obsługi w typowym miesiącu.');
   } else included.push('Kadry i płace nie zostały wybrane do obsługi.');
   if (input.oss) {
     if (input.package === 'start') manual.push('VAT OSS poza pakietem Start — indywidualna wycena lub wybór pakietu Rozwój.');

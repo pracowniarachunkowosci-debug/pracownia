@@ -19,7 +19,7 @@ export const quoteConfig = {
       note: 'Budżetowanie, modele finansowe i dodatkowe projekty wyceniamy osobno.'
     }
   },
-  payroll: {civil: 75, employment: 75},
+  payroll: {person: 75},
   manual: {
     bankStatements: null, bankAccounts: null, transfers: null, krsFiling: null,
     foreignSettlements: null, extraReports: null, estonianImplementation: null,
@@ -35,7 +35,7 @@ export const quoteConfig = {
   },
   quantities: {
     purchases: 'Dokumenty zakupowe / miesiąc', statements: 'Wyciągi bankowe / miesiąc',
-    civil: 'Osoby na umowach cywilnoprawnych lub z powołania', employment: 'Pracownicy na umowie o pracę', accounts: 'Rachunki bankowe'
+    payrollPersons: 'Osoby objęte obsługą kadrowo-płacową / typowy miesiąc', accounts: 'Rachunki bankowe'
   },
   extras: {payroll: 'Kadry i płace', oss: 'VAT OSS', reports: 'Raportowanie ponad zakres pakietu', foreignExtra: 'Dodatkowe rozliczenia zagraniczne', transfers: 'Realizacja przelewów', krs: 'Złożenie sprawozdania finansowego w KRS'},
   contact: {ecommerce: 'ksiegowosc-ecommerce.html#indywidualna-wycena', standard: '#kontakt'}

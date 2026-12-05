@@ -6,7 +6,7 @@ import {annualFee, calculateQuote, parseCount, quoteSummary, validate} from '../
 
 const sample = (changes = {}) => ({
   legal: 'zoo', tax: 'cit9', industry: 'services', model: 'services', foreign: 'no',
-  purchases: '40', statements: '2', civil: '0', employment: '0', accounts: '1',
+  purchases: '40', statements: '2', payrollPersons: '0', accounts: '1',
   package: 'start', decemberPackage: 'same', payroll: false, oss: false,
   reports: false, foreignExtra: false, transfers: false, krs: false, other: '', ...changes
 });
@@ -16,7 +16,7 @@ for (const [legal, label] of Object.entries(config.options.legal)) {
     for (const [pkg, expected] of [['start',900], ['rozwoj',1400], ['strategia',2500]]) {
       for (const tax of ['cit9', 'cit19', 'estonian', 'planned', 'unknown']) {
         // Filled-in package/quantities must not bypass the legal-form gate.
-        const input = sample({legal, tax, package:pkg, payroll:true, civil:2, employment:3});
+        const input = sample({legal, tax, package:pkg, payroll:true, payrollPersons:5});
         const result = calculateQuote(input);
         if (legal === 'zoo' && tax !== 'unknown') {
           if (tax === 'estonian' && pkg === 'start') assert.equal(result.status, 'invalid');
@@ -51,12 +51,12 @@ test('all legal forms retain the individual e-commerce path without package amou
   }
 });
 test('payroll stays 75 per person in config, service description, FAQ and JSON-LD', () => {
-  assert.deepEqual(config.payroll, {civil:75, employment:75});
+  assert.deepEqual(config.payroll, {person:75});
   const offer = readFileSync(new URL('../oferta.html', import.meta.url), 'utf8');
   const visible = offer.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
-  const faqText = 'Umowy cywilnoprawne i powołanie kosztują 75 zł netto miesięcznie za osobę, a umowa o pracę 75 zł netto miesięcznie za pracownika.';
-  assert.ok(visible.includes('Umowy cywilnoprawne i powołanie — 75 zł netto miesięcznie za osobę'));
-  assert.ok(visible.includes('Umowa o pracę — 75 zł netto miesięcznie za pracownika'));
+  const faqText = 'Obsługa kadrowo-płacowa kosztuje 75 zł netto miesięcznie za osobę objętą rozliczeniem, niezależnie od rodzaju umowy.';
+  assert.ok(visible.includes('Umowy cywilnoprawne i powołanie — 75 zł netto miesięcznie za osobę objętą obsługą'));
+  assert.ok(visible.includes('Umowa o pracę — 75 zł netto miesięcznie za osobę objętą obsługą'));
   assert.ok(visible.includes(faqText));
   const schemas = [...offer.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(match=>JSON.parse(match[1]));
   const faq = schemas.flatMap(schema=>schema['@graph'] || [schema]).find(node=>node['@type']==='FAQPage');
@@ -109,15 +109,15 @@ for (const changes of [{model:'ecommerce'}, {model:'mixed'}, {industry:'ecommerc
     assert.equal(result.monthlyTotal, null);
   });
 }
-for (const [civil, employment, expected] of [[0,0,900],[1,0,975],[0,1,975],[2,3,1275],[10,20,3150]]) {
-  test(`payroll ${civil}/${employment} uses 75 for both contracts`, () => {
-    const result = calculateQuote(sample({civil,employment,payroll:true}));
+for (const [payrollPersons, expected] of [[0,900],[1,975],[5,1275],[30,3150]]) {
+  test(`payroll ${payrollPersons} people uses 75 per person regardless of contract type`, () => {
+    const result = calculateQuote(sample({payrollPersons,payroll:true}));
     assert.equal(result.knownMonthly,expected);
     assert.equal(result.annual.amount,900);
   });
 }
 test('unselected payroll is excluded and explicitly reported', () => {
-  const result = calculateQuote(sample({civil:2,employment:3}));
+  const result = calculateQuote(sample({payrollPersons:5}));
   assert.equal(result.knownMonthly,900);
   assert.ok(result.included.some(x => x.includes('nie zostały wybrane')));
 });
@@ -158,7 +158,7 @@ test('foreign sales trigger scope confirmation even without ticking extra servic
 test('December package alone determines closing, despite payroll and monthly package', () => {
   for (const [pkg, expected] of [['start',900],['rozwoj',1400],['strategia',2500]]) {
     assert.equal(annualFee(pkg),expected);
-    const result = calculateQuote(sample({package:'strategia',decemberPackage:pkg,payroll:true,civil:20,krs:true}));
+    const result = calculateQuote(sample({package:'strategia',decemberPackage:pkg,payroll:true,payrollPersons:20,krs:true}));
     assert.equal(result.annual.amount,expected);
     assert.equal(result.knownMonthly,4000);
   }
@@ -173,7 +173,7 @@ for (const value of ['', ' ', '-1', '1.5', '1e3', 'Infinity', 'NaN', '0x10', 'ab
   });
 }
 test('safe integer overflow cannot yield an estimate', () => {
-  assert.equal(calculateQuote(sample({payroll:true,civil:Number.MAX_SAFE_INTEGER})).status,'invalid');
+  assert.equal(calculateQuote(sample({payroll:true,payrollPersons:Number.MAX_SAFE_INTEGER})).status,'invalid');
 });
 test('invalid packages, enums, booleans and long messages cannot enter calculation', () => {
   for (const changes of [{package:'__proto__'},{decemberPackage:'bad'},{tax:'9'},{legal:'jdg'},{payroll:'false'},{other:'x'.repeat(1001)}]) {
