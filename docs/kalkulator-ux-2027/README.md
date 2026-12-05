@@ -8,7 +8,25 @@ Pięć kroków zastępuje jeden ciągły widok: dwa warianty CIT, trzy poziomy r
 
 Na desktopie pola i wynik są obok siebie. Na telefonie widok przewija się pionowo, a suma znanych składników pozostaje przyklejona pod nawigacją. Wszystkie ustawienia są na tej samej stronie; nie ma kolejnych ekranów kreatora.
 
-Zakres kalkulatora jest jawnie ograniczony do spółek z o.o. Inne formy prawne, pytania o opodatkowanie i planowane przejście na estoński CIT kierujemy do obecnego kontaktu. E-commerce ma widoczny odnośnik do dotychczasowej osobnej ścieżki. Silnik nadal odrzuca automatyczną wycenę innych form prawnych oraz nie wycenia e-commerce, jeżeli otrzyma taki kontekst.
+Zakres kalkulatora jest jawnie ograniczony do spółek z o.o. Inne formy prawne, pytania o opodatkowanie i planowane przejście na estoński CIT kierujemy do obecnego kontaktu. E-commerce ma osobny, kremowy panel z wyraźnym CTA do dotychczasowej ścieżki. Silnik nadal odrzuca automatyczną wycenę innych form prawnych oraz nie wycenia e-commerce, jeżeli otrzyma taki kontekst.
+
+## Dopracowanie panelu e-commerce i nagłówka — PR #29
+
+Korekta UX na tej samej gałęzi, względem `59d569f85a9fbc2b16f020149f9129b3fa5152e0`. Zwykły link zastąpiono kompaktowym panelem nad polami kalkulatora: kremowe tło, żółty akcent, nagłówek i treść dostarczone przez właściciela oraz granatowy CTA „Poproś o indywidualną wycenę e-commerce”. Panel znajduje się wewnątrz istniejącej kotwicy `#kalkulator-wyceny`, więc jest widoczny także po wejściu przez dotychczasowy odnośnik do kalkulatora. Działa również bez JavaScript.
+
+Na desktopie tekst jest po lewej, a przycisk po prawej. Na telefonie przycisk znajduje się pod tekstem i wypełnia szerokość panelu. Wyrażenie „e-commerce” nie rozdziela się między wierszami. Nowy nagłówek pakietów: „Jaki zakres współpracy Cię interesuje?”. Ceny i opisy pakietów pozostają takie same.
+
+### Widoczność panelu i oba CTA
+
+`node tests/quote-browser.cjs` — **PASS, 390 i 1440 px** po końcowej korekcie tekstu przycisku. Dodano sprawdzenie widoczności panelu, nagłówka i CTA, położenia nad polami kalkulatora, układu desktop/mobile, pełnej szerokości przycisku mobilnego i jego dostępności z klawiatury. Sprawdzono dokładny `href` oraz rzeczywiste przejście do `ksiegowosc-ecommerce.html#indywidualna-wycena`, także bez JavaScript. CTA kalkulatora nadal przekazuje edytowalne podsumowanie bez automatycznej wysyłki. Pozostałe scenariusze przeglądarkowe przeszły; **0 naruszeń axe, 0 błędów JavaScript i 0 nieoczekiwanych błędów konsoli**.
+
+Pomiar geometrii testu wykonuje się w jednej klatce, aby przewijanie do kotwicy nie powodowało fałszywego porównania pozycji elementów z różnych chwil.
+
+### Niezmienność cen, SEO i integracji
+
+`node --test tests/quote-engine.test.mjs` — **65/65 PASS**. Porównanie z `59d569f` potwierdza brak jakichkolwiek zmian w `quote-config.mjs`, `quote-engine.mjs` i `quote-ui.mjs`. `python tests/quote-static.py` — **PASS**: formularze, SEO, JSON-LD, skrypty integracji, strona docelowa e-commerce i jej style zachowane; **0 niedziałających lokalnych linków**. `git diff --check` — **PASS**.
+
+Korekta obejmuje tylko 4 pliki: `ksiegowosc-spolka-z-oo.html`, `assets/css/quote-calculator.css`, `tests/quote-browser.cjs` i ten raport. Podglądy oraz `browser-report.json` zapisano w lokalnym katalogu `wycena-ux2027-panel-qa`; pełne widoki to `1440-calculator.png` i `390-calculator.png`, dodatkowo oba zbliżenia `*-ecommerce-panel.png`. Bez merge i publikacji.
 
 ## Architektura i reguły
 

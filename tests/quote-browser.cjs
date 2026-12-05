@@ -58,6 +58,32 @@ async function localFile(route) {
         assert.deepEqual(scan.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[],`a11y ${width} ${label}`);
       }
       await start();
+      const promo=quote.locator('[data-ecommerce-promo]');
+      const ecommerceCTA=promo.getByRole('link',{name:'Poproś o indywidualną wycenę e-commerce',exact:true});
+      assert.equal(await promo.isVisible(),true,'ecommerce panel is visible');
+      assert.equal(await ecommerceCTA.isVisible(),true,'ecommerce CTA is visible');
+      assert.equal(await ecommerceCTA.getAttribute('href'),'ksiegowosc-ecommerce.html#indywidualna-wycena');
+      assert.equal(await promo.getByRole('heading',{name:'Sprzedajesz online? Porozmawiajmy o księgowości Twojego sklepu.',exact:true}).isVisible(),true);
+      assert.equal(await promo.locator('.quote-ecommerce-label').innerText(),'E-COMMERCE / MARKETPLACE');
+      assert.match(await promo.innerText(),/Nie stosujemy sztywnego cennika za zamówienie/);
+      assert.match(await quote.locator('.quote-reporting legend').innerText(),/^Jaki zakres współpracy Cię interesuje\?/);
+      // One layout snapshot avoids comparing coordinates from different frames during hash scrolling.
+      const {panelBox,copyBox,ctaBox,formBox}=await promo.evaluate(node=>({
+        panelBox:node.getBoundingClientRect().toJSON(),
+        copyBox:node.querySelector('.quote-ecommerce-copy').getBoundingClientRect().toJSON(),
+        ctaBox:node.querySelector('a').getBoundingClientRect().toJSON(),
+        formBox:node.closest('[data-quote-calculator]').querySelector('form').getBoundingClientRect().toJSON()
+      }));
+      assert.ok(panelBox.y+panelBox.height<=formBox.y,'panel is above the calculator controls');
+      if(width===390) {
+        assert.ok(ctaBox.y>=copyBox.y+copyBox.height,'mobile CTA is below the copy');
+        assert.ok(Math.abs(ctaBox.x-copyBox.x)<1 && Math.abs(ctaBox.width-copyBox.width)<1,'mobile CTA spans the content width');
+      } else {
+        assert.ok(ctaBox.x>=copyBox.x+copyBox.width,'desktop CTA is to the right of the copy');
+        assert.ok(ctaBox.y<copyBox.y+copyBox.height && ctaBox.y+ctaBox.height>copyBox.y,'desktop copy and CTA share a row');
+      }
+      await ecommerceCTA.focus();
+      assert.equal(await ecommerceCTA.evaluate(node=>document.activeElement===node),true,'ecommerce CTA supports keyboard focus');
       assert.equal(await quote.locator('[data-step],[data-progress],[data-next],[data-back]').count(),0);
       assert.equal(await quote.locator('[name="tax"]').count(),2);
       assert.equal(await quote.locator('[name="package"]').count(),3);
@@ -157,6 +183,7 @@ async function localFile(route) {
       assert.equal(await numeric('annual'),1400);
       await inspect('final');
       const section=page.locator('#wycena-spolki');
+      await promo.screenshot({path:path.join(output,`${width}-ecommerce-panel.png`),style:'header {visibility:hidden!important}'});
       // Hide only the page header for this isolated section capture, not calculator content.
       await section.screenshot({path:path.join(output,`${width}-calculator.png`),style:'header {visibility:hidden!important}'});
       if(width===390) {
@@ -203,7 +230,7 @@ async function localFile(route) {
       assert.equal(posts.length,1);
       assert.equal(posts[0].message,messageText);
       assert.equal(posts[0].inquiry_source,'ksiegowosc-spolka-z-oo');
-      await section.getByRole('link',{name:/Poproś o indywidualną wycenę e-commerce/}).click();
+      await ecommerceCTA.click();
       await page.waitForURL('**/ksiegowosc-ecommerce.html#indywidualna-wycena');
       const brief=page.locator('#indywidualna-wycena');
       assert.equal(await brief.locator('details').count(),7);
@@ -227,7 +254,7 @@ async function localFile(route) {
       await page.waitForFunction(()=>document.querySelector('[data-form-status]').dataset.state==='success');
       // The mocked 400 is an expected console network error, not a JS exception.
       assert.deepEqual(errors.filter(x=>!x.includes('400 (Bad Request)')),[]);
-      report.push({width,passed:true,payrollCases,liveUpdate:true,threeSlidersAndNumericInputs:true,aboveScale:true,emptyMeansZero:true,invalidBlocked:true,estonianStartBlocked:true,keyboard:true,axeViolations:0,editableHandoff:true,consoleErrors:errors.filter(x=>!x.includes('400 (Bad Request)')),mockedPosts:posts.length,externalIntegrationsIsolated:true});
+      report.push({width,passed:true,ecommercePanelVisible:true,ecommercePanelLayout:width===390?'stacked-full-width-cta':'copy-left-cta-right',ecommerceLinkCorrect:true,bothCTAsWorking:true,packageHeadingUpdated:true,payrollCases,liveUpdate:true,threeSlidersAndNumericInputs:true,aboveScale:true,emptyMeansZero:true,invalidBlocked:true,estonianStartBlocked:true,keyboard:true,axeViolations:0,editableHandoff:true,consoleErrors:errors.filter(x=>!x.includes('400 (Bad Request)')),mockedPosts:posts.length,externalIntegrationsIsolated:true});
       await context.close();
     }
     const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
@@ -237,6 +264,10 @@ async function localFile(route) {
     assert.equal(await page.locator('[data-loading]').isVisible(),true);
     assert.equal(await page.locator('#quote-form').isVisible(),false);
     assert.equal(await page.locator('[data-loading] a').getAttribute('href'),'#kontakt');
+    assert.equal(await page.locator('[data-ecommerce-promo]').isVisible(),true,'ecommerce panel also works without JavaScript');
+    const noJSEcommerceCTA=page.locator('[data-ecommerce-promo] a');
+    await noJSEcommerceCTA.click();
+    await page.waitForURL('**/ksiegowosc-ecommerce.html#indywidualna-wycena');
     await noJS.close();
     await fs.writeFile(path.join(output,'browser-report.json'),JSON.stringify({report,noJS:true},null,2));
     console.log(JSON.stringify({report,noJS:true},null,2));

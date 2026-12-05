@@ -6,6 +6,14 @@
 .quote-calculator *, .quote-calculator *::before, .quote-calculator *::after {box-sizing:border-box;}
 .quote-calculator [hidden] {display:none!important;}
 .quote-calculator .sr-only {position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+.quote-ecommerce-promo {display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:28px; align-items:center; background:#fffbed; border:1px solid #e8ddb4; border-left:4px solid #ffcc00; border-radius:16px; padding:24px; margin-bottom:24px;}
+.quote-ecommerce-copy {min-width:0;}
+.quote-ecommerce-promo .quote-ecommerce-label {margin:0 0 8px; color:#735b00; font-size:11px; font-weight:800; letter-spacing:1px; line-height:1.5;}
+.quote-ecommerce-promo h3 {margin:0 0 10px; color:#0d1b2a; font-size:22px; line-height:1.3; font-weight:800;}
+.quote-ecommerce-promo p {margin:0; color:#36465a; font-size:14px; line-height:1.6;}
+.quote-ecommerce-cta {display:flex; align-items:center; justify-content:center; min-height:48px; padding:14px 18px; border:2px solid #0d1b2a; border-radius:10px; background:#0d1b2a; color:#fff; font-size:14px; line-height:1.5; font-weight:800; text-align:center; text-wrap:balance; text-decoration:none;}
+.quote-ecommerce-word {white-space:nowrap;}
+.quote-ecommerce-cta:hover {background:#21364b; border-color:#21364b; color:#fff;}
 .quote-layout {display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:24px; align-items:start;}
 .quote-calculator form {background:#fff; border:1px solid #d5dce5; border-radius:20px; padding:24px; min-width:0;}
 .quote-calculator fieldset {border:0; margin:0; padding:0; min-width:0;}
@@ -59,6 +67,9 @@
 .ecommerce-brief .quote-notice {margin:26px 0;}
 
 @media(max-width:760px) {
+  .quote-ecommerce-promo {grid-template-columns:1fr; gap:18px; padding:20px; margin-bottom:20px;}
+  .quote-ecommerce-promo h3 {font-size:21px;}
+  .quote-ecommerce-cta {width:100%;}
   .quote-layout {grid-template-columns:1fr; gap:16px;}
   .quote-calculator form, .quote-result-card {padding:18px; border-radius:16px;}
   .quote-result-card {position:static;}
