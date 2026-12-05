@@ -100,7 +100,7 @@
   </style>
 
   <script type="application/ld+json">
-  {
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -258,6 +258,22 @@
             "@type": "Answer",
             "text": "Tak. Biuro znajduje się we Wrocławiu, ale dokumenty i dane przyjmujemy elektronicznie, a współpracę możemy prowadzić całkowicie online."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy mogę automatycznie wyliczyć cenę obsługi sklepu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "E-commerce wyceniamy indywidualnie po analizie skali, systemów, płatności i możliwości automatyzacji. Prześlij opis działalności przez formularz. Próbki zanonimizowanych raportów można przekazać później, uzgodnionym bezpiecznym kanałem."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Jak rozliczacie roczne zamknięcie?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Jedna dodatkowa opłata roczna odpowiada abonamentowi pakietu obowiązującego w grudniu danego roku — Start 900 zł, Rozwój 1400 zł, Strategia 2500 zł netto. Obejmuje standardowe zamknięcie ksiąg, przygotowanie sprawozdania finansowego oraz CIT-8 albo CIT-8E. Nie wliczamy do jej podstawy e-commerce, kadr, przelewów, dodatkowych dokumentów ani innych zmiennych usług. Złożenie SF w KRS jest dodatkowo płatne i wyceniane indywidualnie. Korekty lat ubiegłych, audyty i niestandardowe czynności wyceniamy osobno."
+          }
         }
       ]
     }
@@ -265,6 +281,7 @@
 }
   </script>
 <link rel="stylesheet" href="assets/css/contact-form.css">
+<link rel="stylesheet" href="assets/css/quote-calculator.css">
 </head>
 <body>
   <noscript><iframe title="Google Tag Manager" src="https://www.googletagmanager.com/ns.html?id=GTM-WC88L2GJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -289,7 +306,7 @@
           <p class="lead">Prowadzimy księgowość sklepów internetowych i marketplace: <strong>sprzedaż B2C, VAT OSS, KSeF, Amazon, Allegro, Shopify, WooCommerce, operatorzy płatności i sprzedaż zagraniczna</strong>. Porządkujemy dane tak, aby służyły nie tylko deklaracjom, ale też decyzjom właściciela.</p>
           <div class="cta-row">
             <a href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" class="btn btn-primary js-track-calendly" target="_blank" rel="noopener noreferrer">Umów bezpłatną konsultację →</a>
-            <a href="#zakres" class="btn btn-outline">Zobacz zakres obsługi</a>
+            <a href="#indywidualna-wycena" class="btn btn-outline">Poproś o indywidualną wycenę e-commerce</a>
           </div>
           <div class="hero-trust"><span class="trust-chip"><b>✓</b> VAT OSS i sprzedaż B2C</span><span class="trust-chip"><b>✓</b> Marketplace i płatności</span><span class="trust-chip"><b>✓</b> Marża i cash-flow</span></div>
         </div>
@@ -375,11 +392,40 @@
       <div class="container">
         <div class="sec__head"><div class="eyebrow">Poziomy współpracy</div><h2>Od bieżącej księgowości do controllingu e-commerce.</h2><p class="sub">Pakiet dobieramy do potrzeb firmy. E-commerce może wymagać dodatkowego zakresu związanego z liczbą kanałów, płatnościami, VAT OSS i raportowaniem.</p></div>
         <div class="level-grid">
-          <article class="card level"><div class="level-name">Start</div><h3>Bieżąca księgowość</h3><p>Dla prostszego modelu sprzedaży i uporządkowanych danych.</p><ul class="check-list"><li><span class="check">✓</span><span>księgowość i deklaracje,</span></li><li><span class="check">✓</span><span>bieżące informacje podatkowe,</span></li><li><span class="check">✓</span><span>ustalony obieg dokumentów.</span></li></ul><a class="btn btn-outline" href="oferta.html#pakiety">Zobacz pakiet Start</a></article>
-          <article class="card level featured"><div class="level-tag">Najczęstszy kierunek</div><div class="level-name">Rozwój</div><h3>Księgowość + dane</h3><p>Dla sklepów z większą liczbą transakcji, VAT OSS lub kilkoma kanałami.</p><ul class="check-list"><li><span class="check">✓</span><span>wszystko z pakietu Start,</span></li><li><span class="check">✓</span><span>wybrane raporty i kontrola rozrachunków,</span></li><li><span class="check">✓</span><span>zakres związany z VAT OSS,</span></li><li><span class="check">✓</span><span>dane do oceny marży i płynności.</span></li></ul><a class="btn btn-primary" href="oferta.html#pakiety">Zobacz pakiet Rozwój</a></article>
-          <article class="card level"><div class="level-name">Strategia</div><h3>Controlling premium</h3><p>Dla właściciela lub zarządu, który chce cyklicznie pracować na liczbach.</p><ul class="check-list"><li><span class="check">✓</span><span>wszystko z pakietu Rozwój,</span></li><li><span class="check">✓</span><span>raport controllingowy i analiza odchyleń,</span></li><li><span class="check">✓</span><span>prognozy i rekomendacje,</span></li><li><span class="check">✓</span><span>spotkanie zarządcze online.</span></li></ul><a class="btn btn-outline" href="oferta.html#pakiety">Zobacz pakiet Strategia</a></article>
+          <article class="card level"><div class="level-name">Start</div><h3>Bieżąca księgowość</h3><p>Dla prostszego modelu sprzedaży na klasycznym CIT i uporządkowanych danych. Bez controllingu i sprawozdania w abonamencie miesięcznym.</p><ul class="check-list"><li><span class="check">✓</span><span>księgowość i deklaracje,</span></li><li><span class="check">✓</span><span>bieżące informacje podatkowe,</span></li><li><span class="check">✓</span><span>ustalony obieg dokumentów.</span></li></ul><a class="btn btn-outline" href="oferta.html#pakiety">Zobacz pakiet Start</a></article>
+          <article class="card level featured"><div class="level-tag">Najczęstszy kierunek</div><div class="level-name">Rozwój</div><h3>Księgowość + dane</h3><p>Dla sklepów z większą liczbą transakcji, VAT OSS lub kilkoma kanałami.</p><ul class="check-list"><li><span class="check">✓</span><span>wszystko z pakietu Start,</span></li><li><span class="check">✓</span><span>miesięczny raport KPI, podstawowy cash-flow i kontrola rozrachunków,</span></li><li><span class="check">✓</span><span>bieżący estoński CIT bez dopłaty i VAT OSS w uzgodnionym zakresie,</span></li><li><span class="check">✓</span><span>dane do oceny marży i płynności.</span></li></ul><a class="btn btn-primary" href="oferta.html#pakiety">Zobacz pakiet Rozwój</a></article>
+          <article class="card level"><div class="level-name">Strategia</div><h3>Controlling premium</h3><p>Dla właściciela lub zarządu, który chce cyklicznie pracować na liczbach.</p><ul class="check-list"><li><span class="check">✓</span><span>wszystko z pakietu Rozwój,</span></li><li><span class="check">✓</span><span>rozbudowany miesięczny raport controllingowy i analiza odchyleń,</span></li><li><span class="check">✓</span><span>prognozy i rekomendacje,</span></li><li><span class="check">✓</span><span>comiesięczne spotkanie zarządcze online.</span></li></ul><a class="btn btn-outline" href="oferta.html#pakiety">Zobacz pakiet Strategia</a></article>
         </div>
         <p class="price-note">Cena zależy przede wszystkim od formy prawnej i sposobu opodatkowania, modelu biznesowego, liczby zapisów księgowych, kanałów sprzedaży i płatności oraz wybranego zakresu raportowania. Aktualne ceny „od” znajdziesz na stronie <a href="oferta.html" style="text-decoration:underline;font-weight:800">Oferta</a>.</p>
+      </div>
+    </section>
+
+
+    <section class="sec sec-soft ecommerce-brief" id="indywidualna-wycena" aria-labelledby="ecommerce-quote-title">
+      <div class="container">
+        <div class="sec__head"><div class="eyebrow">Oferta dla Twojego sklepu</div><h2 id="ecommerce-quote-title">Indywidualna wycena e-commerce</h2>
+          <p class="sub">Prowadzisz sklep internetowy lub sprzedajesz na marketplace? Nie musisz płacić za każdą transakcję według standardowego cennika.</p>
+          <p>Oferujemy indywidualne warunki współpracy, uwzględniające skalę sprzedaży, wykorzystywane systemy, sposób rozliczania płatności i stopień automatyzacji procesów.</p>
+          <p>Im lepiej uporządkowane dane i bardziej zautomatyzowane procesy, tym korzystniejsze warunki obsługi możemy zaproponować. Warunki potwierdzamy po analizie danych i zakresu pracy.</p>
+          <p>Prześlij nam informacje o swoim sklepie. Przeanalizujemy możliwości automatyzacji i przygotujemy indywidualną ofertę.</p>
+          <a class="btn btn-primary" href="#kontakt">Poproś o indywidualną wycenę e-commerce</a>
+        </div>
+        <h3>Co warto zawrzeć w wiadomości?</h3>
+        <p>Skorzystaj z poniższej listy. Na początek wystarczą przybliżone dane. Brakujące informacje ustalimy podczas rozmowy.</p>
+        <details open><summary>A. Charakter działalności</summary><ul><li>Co sprzedaje firma — towary fizyczne, produkty cyfrowe czy subskrypcje?</li><li>Jaka jest forma prawna? Czy spółka rozlicza klasyczny czy estoński CIT, planuje zmianę lub potrzebuje konsultacji?</li></ul></details>
+        <details><summary>B. Rynki sprzedaży</summary><ul><li>Polska, konkretne kraje Unii Europejskiej i kraje poza UE.</li><li>Czy firma stosuje VAT OSS lub IOSS?</li><li>Czy korzysta z magazynów zagranicznych lub fulfillmentu?</li></ul></details>
+        <details><summary>C. Platformy sprzedażowe</summary><ul><li>Shopify, WooCommerce, Shoper, PrestaShop, Allegro, Amazon lub inne platformy.</li><li>Wskaż wszystkie używane kanały sprzedaży.</li></ul></details>
+        <details><summary>D. Systemy i integracje</summary><ul><li>BaseLinker, Subiekt GT, InsERT nexo, inny ERP lub własny system sprzedażowy.</li><li>Czy możliwy jest eksport danych CSV/XLSX lub udostępnienie danych przez API? Opisz możliwości, bez przesyłania dostępów i tokenów.</li></ul></details>
+        <details><summary>E. Wolumen</summary><ul><li>Liczba zamówień miesięcznie, faktur B2B, dokumentów zakupowych i kanałów sprzedaży.</li><li>Zaznacz, czy faktury B2B dotyczą tych samych zamówień. Nie traktujemy faktury do zamówienia jako drugiej transakcji sprzedażowej.</li></ul></details>
+        <details><summary>F. Płatności i rozliczenia</summary><ul><li>PayU, Przelewy24, Stripe, PayPal, Klarna, płatności za pobraniem i inne metody.</li><li>Jak często operatorzy wypłacają środki? Czy jedna wypłata obejmuje wiele zamówień?</li><li>Czy operator potrąca prowizje przed wypłatą i jak rozliczane są zwroty?</li><li>Czy występują różnice między zamówieniami a wypłatami? Czy dostępne są miesięczne raporty rozliczeniowe?</li></ul></details>
+        <details><summary>G. Dodatkowe informacje</summary><ul><li>Liczba pracowników, import i odprawy celne, magazyny.</li><li>Zwroty, reklamacje, korekty oraz sposób przekazywania dokumentów kosztowych.</li></ul></details>
+        <div class="quote-notice"><h3>Zanonimizowane próbki pomogą nam ocenić automatyzację</h3>
+          <p>Po pierwszym kontakcie możemy poprosić o przykładowe raporty za reprezentatywny miesiąc.</p>
+          <ol><li>Eksport zamówień z systemu sprzedażowego.</li><li>Raport sprzedaży za reprezentatywny miesiąc.</li><li>Raport rozliczeniowy operatora płatności.</li><li>Raport wypłat marketplace.</li><li>Zestawienie zwrotów i korekt.</li></ol>
+          <p>Nie potrzebujemy danych osobowych Twoich klientów. Usuń dane pozwalające ich zidentyfikować. Nie przesyłaj haseł, tokenów API, dostępów do systemów, danych kart płatniczych ani niezanonimizowanych danych konsumentów.</p>
+          <p>Próbki przekażesz po pierwszym kontakcie bezpiecznym kanałem uzgodnionym z Pracownią. Formularz poniżej służy wyłącznie do opisu potrzeb.</p>
+        </div>
+        <a class="btn btn-primary" href="#kontakt">Poproś o indywidualną wycenę e-commerce</a>
       </div>
     </section>
 
@@ -387,12 +433,14 @@
       <div class="container">
         <div class="sec__head"><div class="eyebrow">FAQ</div><h2>Najczęstsze pytania o księgowość e-commerce.</h2></div>
         <div class="faq-grid">
+<details class="faq-item"><summary>Czy mogę automatycznie wyliczyć cenę obsługi sklepu?</summary><p>E-commerce wyceniamy indywidualnie po analizie skali, systemów, płatności i możliwości automatyzacji. Prześlij opis działalności przez formularz. Próbki zanonimizowanych raportów można przekazać później, uzgodnionym bezpiecznym kanałem.</p></details>
+<details class="faq-item"><summary>Jak rozliczacie roczne zamknięcie?</summary><p>Jedna dodatkowa opłata roczna odpowiada abonamentowi pakietu obowiązującego w grudniu danego roku — Start 900 zł, Rozwój 1400 zł, Strategia 2500 zł netto. Obejmuje standardowe zamknięcie ksiąg, przygotowanie sprawozdania finansowego oraz CIT-8 albo CIT-8E. Nie wliczamy do jej podstawy e-commerce, kadr, przelewów, dodatkowych dokumentów ani innych zmiennych usług. Złożenie SF w KRS jest dodatkowo płatne i wyceniane indywidualnie. Korekty lat ubiegłych, audyty i niestandardowe czynności wyceniamy osobno.</p></details>
           <details class="faq-item" open><summary>Czy obsługujecie sklepy internetowe i marketplace?</summary><p>Tak. Obsługujemy sprzedaż przez własne sklepy oraz marketplace, m.in. Allegro, Amazon, Shopify i WooCommerce. Przed wyceną sprawdzamy, skąd pochodzą dane sprzedażowe, płatności i informacje o zwrotach.</p></details>
           <details class="faq-item"><summary>Czy VAT OSS wystarczy przy Amazon FBA?</summary><p>Nie zawsze. Jeśli towar jest magazynowany lub przemieszczany między krajami, mogą pojawić się lokalne obowiązki VAT. Dlatego analizujemy model logistyczny, a nie tylko kraj klienta.</p></details>
           <details class="faq-item"><summary>Jak KSeF wpływa na sprzedaż B2C?</summary><p>Wystawianie faktur konsumenckich B2C w KSeF jest dobrowolne. KSeF nie zastępuje jednak raportów z platform, danych o płatnościach, zwrotach, korektach ani informacji potrzebnych do VAT OSS. Proces trzeba zbudować dla całego modelu sprzedaży.</p></details>
           <details class="faq-item"><summary>Czy księgujecie Stripe, PayPal, PayU i Przelewy24?</summary><p>Tak. Zakres zależy od raportów dostępnych u operatora i przyjętego modelu rozrachunków. Ważne jest oddzielenie sprzedaży od wpływu netto po prowizjach i refundacjach.</p></details>
           <details class="faq-item"><summary>Czy raportujecie marżę według kanału?</summary><p>Możemy, jeśli dane pozwalają wiarygodnie przypisać sprzedaż, koszt towaru, prowizje, zwroty i inne koszty do kanału lub grupy produktów. Zakres raportu ustalamy podczas wdrożenia.</p></details>
-          <details class="faq-item"><summary>Od czego zależy cena księgowości e-commerce?</summary><p>Od formy prawnej i opodatkowania, liczby zapisów księgowych, kanałów sprzedaży, operatorów płatności, walut, rynków zagranicznych, VAT OSS oraz oczekiwanego raportowania.</p></details>
+          <details class="faq-item"><summary>Od czego zależy cena księgowości e-commerce?</summary><p>Każdy sklep otrzymuje indywidualną wycenę. Analizujemy skalę sprzedaży, jakość eksportów, automatyzację, kanały, operatorów płatności, wyjątki, uzgadnianie wypłat, rynki i zakres odpowiedzialności. Sama liczba zamówień nie przesądza o cenie ani rabacie.</p></details>
           <details class="faq-item"><summary>Czy obsługujecie firmy z całej Polski?</summary><p>Tak. Biuro znajduje się we Wrocławiu, ale dokumenty i dane przyjmujemy elektronicznie, a spotkania prowadzimy online.</p></details>
           <details class="faq-item"><summary>Czy można przenieść księgowość w trakcie roku?</summary><p>Obecnie przyjmujemy zgłoszenia na rozpoczęcie pełnej księgowości od stycznia 2027 r. Termin potwierdzamy po wstępnej analizie ksiąg, sald, rozrachunków i dokumentów. Wcześniej możemy osobno ustalić audyt lub projekt przygotowania danych do przekazania.</p></details>
         </div>
@@ -414,8 +462,9 @@
             <div class="form-row"><div class="form-group"><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" required /></div><div class="form-group"><label for="phone">Telefon <span class="req">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" required /></div></div>
             <div class="form-row"><div class="form-group"><label for="orders">Zamówienia / mies.</label><select id="orders" name="orders"><option>do 100</option><option>100–500</option><option selected>500–2 000</option><option>2 000–10 000</option><option>powyżej 10 000</option><option>nie wiem</option></select></div><div class="form-group"><label for="foreign">Sprzedaż zagraniczna</label><select id="foreign" name="foreign"><option>Nie</option><option>Tak, UE</option><option>Tak, UE i poza UE</option><option>Planujemy</option><option>Nie wiem</option></select></div></div>
             <div class="form-group"><label for="channels">Kanały i płatności</label><input id="channels" name="channels" type="text" placeholder="np. Shopify, Allegro, Amazon, Stripe, PayU" /></div>
-            <div class="form-group"><label for="message">Dodatkowe informacje</label><textarea id="message" name="message" placeholder="Forma prawna, obecne biuro, VAT OSS, liczba dokumentów, oczekiwany start, potrzebne raporty..."></textarea></div>
+            <div class="form-group"><label for="message">Informacje do indywidualnej wyceny</label><textarea id="message" name="message" aria-describedby="ecommerce-message-help" placeholder="Opisz działalność, CIT, rynki, platformy, systemy, wolumen, płatności i dodatkowe potrzeby. Liczby mogą być przybliżone."></textarea></div>
             <label class="consent"><input type="checkbox" name="consent" required /><span>Wyrażam zgodę na kontakt w celu obsługi zapytania. Administratorem danych jest PRACOWNIA RACHUNKOWOŚCI SP. Z O.O. Szczegóły w polityce prywatności.</span></label>
+            <p id="ecommerce-message-help">Pomocna będzie <a href="#indywidualna-wycena">lista informacji do wyceny</a>. Zanonimizowane próbki przekażesz dopiero po uzgodnieniu bezpiecznego kanału.</p>
             <p id="lead-status" data-form-status role="status" aria-live="polite" tabindex="-1"></p>
             <button type="submit" class="btn-submit">Wyślij zapytanie</button><p class="form-note">Twoje dane wykorzystamy wyłącznie do kontaktu w sprawie zapytania.</p>
           </form>
