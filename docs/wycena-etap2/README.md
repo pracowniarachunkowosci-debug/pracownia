@@ -1,5 +1,7 @@
 # Kalkulator księgowości i indywidualna wycena e-commerce
 
+> Raport historyczny etapu 2 / PR #28. Aktualną rewizję jednostronicowego interfejsu i zmianę jednostki bankowej na pojedyncze operacje opisuje [raport UX 2027](../kalkulator-ux-2027/README.md).
+
 Zmiana przygotowana do akceptacji właściciela. Nie stanowi zgody na publikację. Bazowy main `da2e9c3b6aaeec9e28184082c8bed99542784d0d`, gałąź `codex/kalkulator-wyceny-etap2`.
 
 ## Architektura

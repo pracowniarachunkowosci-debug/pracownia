@@ -5,7 +5,7 @@ from urllib.parse import urlparse, unquote
 import json, re, subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'da2e9c3b6aaeec9e28184082c8bed99542784d0d'
+BASE = '0959ea9e81b4899e093b65e8ab836adb18abbeb0'
 def baseline(file): return subprocess.check_output(['git','show',f'{BASE}:{file}'],cwd=ROOT).decode('utf-8')
 
 class HTML(HTMLParser):
@@ -62,8 +62,9 @@ for file in html_files:
     for tag in ['title','h1']:
         assert re.findall(fr'<{tag}[^>]*>.*?</{tag}>',old,re.S)==re.findall(fr'<{tag}[^>]*>.*?</{tag}>',new,re.S),file+tag
     assert len(after.ids)==len(set(after.ids)),file+' duplicate IDs'
-    assert [s for s in after.scripts if s[0].get('src')!='assets/js/quote-ui.mjs']==before.scripts,file+' existing executable scripts changed'
-    assert [f for f in after.forms if f['attrs'].get('id')!='quote-form']==before.forms,file+' contact form contract changed'
+    assert after.scripts==before.scripts,file+' existing executable scripts changed'
+    assert after.schema==before.schema,file+' JSON-LD changed'
+    assert [f for f in after.forms if f['attrs'].get('id')!='quote-form']==[f for f in before.forms if f['attrs'].get('id')!='quote-form'],file+' contact form contract changed'
     assert [x for x in before.links if 'bookings.cloud.microsoft' in x]==[x for x in after.links if 'bookings.cloud.microsoft' in x],file+' Bookings changed'
     previous_bad=broken(file,before,baseline)
     current_bad=broken(file,after,lambda p:(ROOT/p).read_text(encoding='utf-8'))
@@ -84,7 +85,7 @@ for file in html_files:
                         assert answer in re.sub(r'<script.*?</script>','',new,flags=re.S), (file,'FAQ body mismatch',answer)
     report.append({'file':file,'jsonLd':'valid','seo':'unchanged','integrations':'unchanged','newBrokenLinks':0,'existingBrokenLinks':sorted(current_bad)})
 
-for file in ['assets/js/contact-form.js','assets/js/main.js','index.html','sitemap.xml','robots.txt','CNAME']:
+for file in ['assets/js/contact-form.js','assets/js/main.js','index.html','oferta.html','ksiegowosc-ecommerce.html','ksiegowosc-cit-estonski-online.html','sitemap.xml','robots.txt','CNAME']:
     assert (ROOT/file).read_text(encoding='utf-8').replace('\r\n','\n')==baseline(file).replace('\r\n','\n'), file+' changed'
 for file in ROOT.rglob('*'):
     if '.git' in file.parts or 'docs' in file.parts or file.suffix not in ('.html','.mjs','.js','.txt','.css'): continue
@@ -93,4 +94,13 @@ for file in ROOT.rglob('*'):
     assert '11 zł za przelew' not in text,str(file)+' unapproved transfer rate'
 assert '75 zł netto miesięcznie za osobę objętą obsługą' in (ROOT/'oferta.html').read_text(encoding='utf-8')
 assert '75 zł netto miesięcznie za osobę objętą rozliczeniem' in (ROOT/'oferta.html').read_text(encoding='utf-8')
+assert not any(f.startswith('kalkulator/') for f in changed),'tax calculator changed'
+css_file='assets/css/quote-calculator.css'
+old_ecommerce=re.findall(r'\.ecommerce-brief[^{}]*\{[^}]*\}',baseline(css_file))
+new_ecommerce=re.findall(r'\.ecommerce-brief[^{}]*\{[^}]*\}',(ROOT/css_file).read_text(encoding='utf-8'))
+assert old_ecommerce==new_ecommerce,'shared ecommerce styles changed'
+html=(ROOT/'ksiegowosc-spolka-z-oo.html').read_text(encoding='utf-8')
+widget=html.split('<section class="sec sec-soft" aria-labelledby="quote-title"')[1].split('</section>')[0]
+assert all(marker not in widget for marker in ['data-step','data-next','data-back','data-progress'])
+assert widget.count('data-handoff')==1
 print(json.dumps({'baseline':BASE,'files':report,'protectedFiles':'unchanged','internalRates':'absent'},ensure_ascii=False,indent=2))
