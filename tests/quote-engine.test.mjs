@@ -109,7 +109,7 @@ for (const changes of [{model:'ecommerce'}, {model:'mixed'}, {industry:'ecommerc
     assert.equal(result.monthlyTotal, null);
   });
 }
-for (const [payrollPersons, expected] of [[0,900],[1,975],[5,1275],[30,3150]]) {
+for (const [payrollPersons, expected] of [[0,900],[1,975],[2,1050],[5,1275],[30,3150]]) {
   test(`payroll ${payrollPersons} people uses 75 per person regardless of contract type`, () => {
     const result = calculateQuote(sample({payrollPersons,payroll:true}));
     assert.equal(result.knownMonthly,expected);

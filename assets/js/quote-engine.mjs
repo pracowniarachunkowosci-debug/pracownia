@@ -76,7 +76,7 @@ export function calculateQuote(input) {
   if (input.transfers) manual.push('Realizacja przelewów — stawka wymaga indywidualnej wyceny.');
   if (input.other.trim()) manual.push('Inne wskazane potrzeby — indywidualna wycena.');
   const knownMonthly = lines.reduce((sum, line) => sum + line.amount, 0);
-  if (!Number.isSafeInteger(knownMonthly)) return {status: 'invalid', errors: {civil: 'Podane liczby są zbyt duże.'}};
+  if (!Number.isSafeInteger(knownMonthly)) return {status: 'invalid', errors: {payrollPersons: 'Podane liczby są zbyt duże.'}};
   const decemberPackage = input.decemberPackage === 'same' ? input.package : input.decemberPackage;
   return {
     status: 'requires_manual_quote', route, package: input.package, base: pkg.monthly,
