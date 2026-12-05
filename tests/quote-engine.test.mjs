@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {quoteConfig as config} from '../assets/js/quote-config.mjs';
 import {annualFee, calculateQuote, parseCount, quoteSummary, validate} from '../assets/js/quote-engine.mjs';
 
@@ -8,6 +9,60 @@ const sample = (changes = {}) => ({
   purchases: '40', statements: '2', civil: '0', employment: '0', accounts: '1',
   package: 'start', decemberPackage: 'same', payroll: false, oss: false,
   reports: false, foreignExtra: false, transfers: false, krs: false, other: '', ...changes
+});
+
+for (const [legal, label] of Object.entries(config.options.legal)) {
+  test(`legal form ${label}: only sp. z o.o. receives package amounts`, () => {
+    for (const [pkg, expected] of [['start',900], ['rozwoj',1400], ['strategia',2500]]) {
+      for (const tax of ['cit9', 'cit19', 'estonian', 'planned', 'unknown']) {
+        // Filled-in package/quantities must not bypass the legal-form gate.
+        const input = sample({legal, tax, package:pkg, payroll:true, civil:2, employment:3});
+        const result = calculateQuote(input);
+        if (legal === 'zoo' && tax !== 'unknown') {
+          if (tax === 'estonian' && pkg === 'start') assert.equal(result.status, 'invalid');
+          else {
+            assert.equal(result.route, 'standard');
+            assert.equal(result.base, expected);
+            assert.equal(result.knownMonthly, expected + 375);
+          }
+        } else {
+          assert.equal(result.route, 'consultation');
+          assert.equal(result.status, 'requires_manual_quote');
+          assert.equal(result.monthlyTotal, null);
+          for (const key of ['package','base','knownMonthly','lines','annual','krs']) assert.equal(result[key], undefined);
+          const summary = quoteSummary(input, result);
+          assert.ok(summary.includes(label));
+          assert.match(summary, /konsultację i indywidualną wycenę/);
+          assert.doesNotMatch(summary, /zł|Pakiet|Opłata roczna/);
+        }
+      }
+    }
+  });
+}
+test('all legal forms retain the individual e-commerce path without package amounts', () => {
+  for (const legal of Object.keys(config.options.legal)) {
+    for (const changes of [{industry:'ecommerce'}, {model:'ecommerce'}, {model:'mixed'}]) {
+      const result = calculateQuote(sample({legal,...changes}));
+      assert.equal(result.route,'ecommerce');
+      assert.equal(result.monthlyTotal,null);
+      assert.equal(result.base,undefined);
+      assert.equal(result.annual,undefined);
+    }
+  }
+});
+test('payroll stays 75 per person in config, service description, FAQ and JSON-LD', () => {
+  assert.deepEqual(config.payroll, {civil:75, employment:75});
+  const offer = readFileSync(new URL('../oferta.html', import.meta.url), 'utf8');
+  const visible = offer.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+  const faqText = 'Umowy cywilnoprawne i powołanie kosztują 75 zł netto miesięcznie za osobę, a umowa o pracę 75 zł netto miesięcznie za pracownika.';
+  assert.ok(visible.includes('Umowy cywilnoprawne i powołanie — 75 zł netto miesięcznie za osobę'));
+  assert.ok(visible.includes('Umowa o pracę — 75 zł netto miesięcznie za pracownika'));
+  assert.ok(visible.includes(faqText));
+  const schemas = [...offer.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(match=>JSON.parse(match[1]));
+  const faq = schemas.flatMap(schema=>schema['@graph'] || [schema]).find(node=>node['@type']==='FAQPage');
+  const answer = faq.mainEntity.find(item=>item.name==='Ile kosztują kadry i płace?').acceptedAnswer.text;
+  assert.ok(answer.startsWith(faqText));
+  assert.doesNotMatch(offer, /(?:50|70) zł netto miesięcznie za (?:osobę|pracownika)/);
 });
 
 for (const tax of ['cit9', 'cit19']) {

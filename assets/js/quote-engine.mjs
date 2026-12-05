@@ -12,7 +12,7 @@ export function parseCount(value) {
 
 export function routeFor(input) {
   if (input.industry === 'ecommerce' || ['ecommerce', 'mixed'].includes(input.model)) return 'ecommerce';
-  if (input.tax === 'unknown' || input.legal === 'other') return 'consultation';
+  if (input.tax === 'unknown' || !config.rules.automaticQuoteLegalForms.includes(input.legal)) return 'consultation';
   return 'standard';
 }
 

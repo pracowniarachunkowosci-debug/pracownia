@@ -47,6 +47,11 @@ function init(root) {
     for (const key of Object.keys(config.extras)) values[key] = form.elements[key].checked;
     return values;
   }
+  function consultationMessage(values) {
+    return values.legal && !config.rules.automaticQuoteLegalForms.includes(values.legal)
+      ? 'Dla tej formy prawnej przygotujemy indywidualną wycenę po konsultacji. Omówimy sposób rozliczeń i potrzebny zakres obsługi.'
+      : 'Potwierdzimy formę opodatkowania i zakres obsługi podczas konsultacji. Na tym etapie nie podajemy automatycznej ceny.';
+  }
   function sync() {
     const estonian = form.elements.tax.value === 'estonian';
     const start = form.querySelector('[name="package"][value="start"]');
@@ -64,7 +69,7 @@ function init(root) {
     const route = routeFor(input());
     root.querySelector('[data-route-note]').textContent = route === 'ecommerce'
       ? 'Dla sprzedaży internetowej przygotujemy indywidualną ofertę po analizie systemów, danych i rozliczeń. Przejdź dalej, aby poznać tę ścieżkę.'
-      : route === 'consultation' ? 'Zaczniemy od konsultacji, aby potwierdzić sposób rozliczeń i właściwy zakres obsługi.' : '';
+      : route === 'consultation' && form.elements.legal.value ? consultationMessage(input()) : '';
     if (step === 1) next.textContent = route === 'standard' ? 'Dalej' : 'Zobacz następny krok';
   }
   function showStep(number) {
@@ -120,7 +125,7 @@ function init(root) {
       result.append(el('p', `${money(quote.annual.amount)} netto przy pakiecie ${config.packages[quote.annual.package].name} w grudniu danego roku. Obejmuje standardowe zamknięcie ksiąg, przygotowanie sprawozdania finansowego oraz CIT-8 albo CIT-8E. Zmiana pakietu w grudniu zmienia tę opłatę.`));
       result.append(el('p', 'Do podstawy opłaty rocznej nie wliczamy e-commerce, kadr, przelewów, dodatkowych dokumentów ani innych zmiennych usług.'));
       result.append(el('p', `Złożenie SF w KRS — ${quote.krs.selected ? 'wybrano usługę' : 'nie wybrano usługi'}. To odrębna, dodatkowo płatna usługa wyceniana indywidualnie. Korekty lat ubiegłych, audyty i niestandardowe czynności wyceniamy osobno.`));
-    } else result.append(el('p', 'Potwierdzimy formę opodatkowania i zakres obsługi podczas konsultacji. Na tym etapie nie podajemy automatycznej ceny.'));
+    } else result.append(el('p', consultationMessage(values)));
     result.append(el('p', 'Podsumowanie jest orientacyjne i nie stanowi wiążącej oferty. Zakres, cenę i termin rozpoczęcia potwierdzimy po poznaniu sytuacji spółki.', 'quote-notice'));
     const handoff = el('button', 'Przenieś podsumowanie do formularza', 'quote-button');
     handoff.type = 'button';

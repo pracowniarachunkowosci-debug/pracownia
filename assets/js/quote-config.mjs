@@ -25,7 +25,7 @@ export const quoteConfig = {
     foreignSettlements: null, extraReports: null, estonianImplementation: null,
     ossOutsidePackage: null, otherServices: null
   },
-  rules: {estonianMinimumPackage: 'rozwoj', annualBasis: 'december_package_only'},
+  rules: {automaticQuoteLegalForms: ['zoo'], estonianMinimumPackage: 'rozwoj', annualBasis: 'december_package_only'},
   options: {
     legal: {zoo: 'Spółka z o.o.', sa: 'Spółka akcyjna', psa: 'Prosta spółka akcyjna', komandytowa: 'Spółka komandytowa', jawna: 'Spółka jawna prowadząca pełne księgi', other: 'Inna spółka prowadząca pełne księgi'},
     tax: {cit9: 'Klasyczny CIT 9%', cit19: 'Klasyczny CIT 19%', estonian: 'Estoński CIT', planned: 'Planuję przejście na estoński CIT', unknown: 'Nie wiem — potrzebuję konsultacji'},

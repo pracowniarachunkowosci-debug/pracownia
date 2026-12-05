@@ -44,11 +44,11 @@ async function localFile(route) {
       page.on('pageerror',error=>errors.push(String(error)));
       page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
       const quote=page.locator('[data-quote-calculator]');
-      async function start(tax='cit9',model='services',industry='services') {
+      async function start(tax='cit9',model='services',industry='services',legal='zoo') {
         await page.goto('about:blank');
         await page.goto(base+'/ksiegowosc-spolka-z-oo.html#kalkulator-wyceny');
         await quote.locator('form').waitFor({state:'visible'});
-        for(const [name,value] of Object.entries({legal:'zoo',tax,model,industry,foreign:'no'})) await quote.locator(`[name="${name}"]`).selectOption(value);
+        for(const [name,value] of Object.entries({legal,tax,model,industry,foreign:'no'})) await quote.locator(`[name="${name}"]`).selectOption(value);
       }
       async function next() {await quote.locator('[data-next]').click();}
       async function scale() {
@@ -131,6 +131,39 @@ async function localFile(route) {
       assert.equal(await quote.locator('[data-planned-note]').isVisible(),true);
       await quote.locator('[name="package"][value="strategia"]').check(); await next(); await next();
       assert.match(await result.innerText(),/Analiza przejścia i wdrożenie estońskiego CIT/);
+      // Changing legal form after a calculated result must also remove old prices from the handoff.
+      await result.getByRole('button',{name:'Przenieś podsumowanie do formularza'}).click();
+      assert.match(await message.inputValue(),/2\s?500 zł/);
+      for(let i=0;i<4;i++) await quote.locator('[data-back]').click();
+      await quote.locator('[name="legal"]').selectOption('sa');
+      await next();
+      assert.match(await result.innerText(),/Dla tej formy prawnej/);
+      assert.doesNotMatch(await result.innerText(),/zł|Pakiet|Opłata roczna/);
+      await result.getByRole('button',{name:'Przenieś podsumowanie do formularza'}).click();
+      assert.match(await message.inputValue(),/Forma prawna: Spółka akcyjna/);
+      assert.doesNotMatch(await message.inputValue(),/zł|Pakiet|Opłata roczna/);
+      // Exercise every option in the actual legal-form selector at both viewport widths.
+      await start();
+      const legalForms = await quote.locator('[name="legal"] option').evaluateAll(options=>options.filter(option=>option.value).map(option=>({value:option.value,label:option.textContent})));
+      assert.deepEqual(legalForms.map(form=>form.value),['zoo','sa','psa','komandytowa','jawna','other']);
+      for(const legal of legalForms) {
+        await start('cit9','services','services',legal.value);
+        await next();
+        if(legal.value==='zoo') {
+          assert.equal(await quote.locator('[data-step="2"]').isVisible(),true);
+        } else {
+          assert.match(await result.innerText(),/Dla tej formy prawnej/);
+          assert.doesNotMatch(await result.innerText(),/zł|Pakiet|Opłata roczna/);
+          for(const step of [2,3,4]) assert.equal(await quote.locator(`[data-step="${step}"]`).isVisible(),false);
+          await result.getByRole('button',{name:'Przenieś podsumowanie do formularza'}).click();
+          assert.ok((await message.inputValue()).includes(legal.label));
+          assert.doesNotMatch(await message.inputValue(),/zł|Pakiet|Opłata roczna/);
+          await quote.locator('[data-back]').click();
+          await quote.locator('[name="legal"]').selectOption('zoo');
+          await next();
+          assert.equal(await quote.locator('[data-step="2"]').isVisible(),true);
+        }
+      }
       await start('unknown'); await next();
       assert.match(await result.innerText(),/konsultacji/);
       assert.doesNotMatch(await result.innerText(),/zł/);
@@ -160,7 +193,7 @@ async function localFile(route) {
       await page.waitForFunction(()=>document.querySelector('[data-form-status]').dataset.state==='success');
       // The mocked 400 is an expected console network error, not a JS exception.
       assert.deepEqual(errors.filter(x=>!x.includes('400 (Bad Request)')),[]);
-      report.push({width,passed:true,consoleErrors:errors.filter(x=>!x.includes('400 (Bad Request)')),mockedPosts:posts.length,externalIntegrationsIsolated:true});
+      report.push({width,passed:true,legalForms:legalForms.map(form=>form.value),onlyZooReceivesPackageEstimate:true,stalePricesRemovedOnLegalChange:true,consoleErrors:errors.filter(x=>!x.includes('400 (Bad Request)')),mockedPosts:posts.length,externalIntegrationsIsolated:true});
       await context.close();
     }
     const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});

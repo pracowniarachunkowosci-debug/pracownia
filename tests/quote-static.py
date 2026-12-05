@@ -43,6 +43,8 @@ def broken(file,doc,read):
         part=unquote(p.path)
         target=(ROOT/part.lstrip('/')) if part.startswith('/') else (ROOT/file).parent/part
         if not part: target=ROOT/file
+        target=target.resolve()
+        if not target.is_relative_to(ROOT): bad.append(link); continue
         if target.is_dir(): target=target/'index.html'
         if not target.is_file(): bad.append(link); continue
         if p.fragment and target.suffix=='.html':

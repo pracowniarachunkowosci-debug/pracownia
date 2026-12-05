@@ -6,6 +6,7 @@ Zmiana przygotowana do akceptacji właściciela. Nie stanowi zgody na publikacj�
 
 - Kalkulator jest sekcją `ksiegowosc-spolka-z-oo.html#kalkulator-wyceny`. Nie powstał nowy landing ani nowy URL indeksowany w sitemapie.
 - `assets/js/quote-config.mjs` zawiera zatwierdzone publiczne ceny, zakresy, opcje i jawnie niezatwierdzone parametry.
+- Reguła `automaticQuoteLegalForms` dopuszcza do wyceny pakietowej wyłącznie `zoo`. SA, PSA, spółka komandytowa, jawna i inne formy przechodzą do indywidualnej konsultacji bez kwot pakietowych w wyniku i wiadomości. E-commerce nadal korzysta z osobnej ścieżki indywidualnej wyceny, niezależnie od formy prawnej.
 - `assets/js/quote-engine.mjs` zawiera czyste funkcje walidacji, kwalifikowania do ścieżki, obliczeń i podsumowania. Można je testować bez przeglądarki.
 - `assets/js/quote-ui.mjs` prowadzi przez pięć kroków, pokazuje wynik i na żądanie klienta przenosi podsumowanie do istniejącego pola wiadomości. Wcześniejszy tekst pozostaje zachowany. Ponowne przekazanie nie powiela podsumowania.
 - `assets/css/quote-calculator.css` zawiera style ograniczone do nowych sekcji, w istniejących barwach marki.
@@ -16,11 +17,12 @@ Zmiana przygotowana do akceptacji właściciela. Nie stanowi zgody na publikacj�
 
 | Element | Reguła |
 |---|---|
-| Start / Rozwój / Strategia | Baza 900 / 1400 / 2500 zł netto miesięcznie |
-| Klasyczny CIT 9% i 19% | Dostępne wszystkie pakiety |
+| Automatyczna wycena pakietów | Wyłącznie dla spółek z o.o.; SA, PSA, komandytowa, jawna i inne formy wymagają indywidualnej konsultacji i wyceny |
+| Start / Rozwój / Strategia | Baza 900 / 1400 / 2500 zł netto miesięcznie dla sp. z o.o. |
+| Klasyczny CIT 9% i 19% w sp. z o.o. | Dostępne wszystkie pakiety |
 | Bieżący estoński CIT | Minimum Rozwój, bez dodatkowej opłaty |
 | Planowane przejście | Orientacyjny bieżący zakres, analiza i wdrożenie do indywidualnej wyceny; po przejściu minimum Rozwój |
-| Nieznane opodatkowanie / inna spółka | Konsultacja, bez automatycznej ceny |
+| Nieznane opodatkowanie | Konsultacja, bez automatycznej ceny |
 | E-commerce, w tym model mieszany | Indywidualna ścieżka, bez wyniku cenowego |
 | Kadry | 75 zł netto za osobę miesięcznie, zarówno cywilnoprawne/powołanie, jak i umowa o pracę; naliczane tylko po wyborze obsługi kadr |
 | VAT OSS | Standardowy uzgodniony zakres w Rozwoju i Strategii; w Start indywidualna wycena lub zmiana pakietu |
@@ -53,15 +55,21 @@ Istniejące skrypty wykonawcze, pola i endpointy formularzy, GA4/GTM/Ads, Bookin
 
 ## Testy reguł cenowych
 
-Wynik wykonanej weryfikacji — 47/47 testów logiki, oba widoki przeglądarkowe (390 i 1440 px), brak błędów konsoli aplikacji, brak naruszeń axe A/AA w nowych sekcjach, działający wariant bez JS. Kontrola statyczna ośmiu zmienionych stron HTML przeszła, bez niedziałających lokalnych linków i kotwic. `git diff --check` bez błędów. W teście błędu formularza oczekiwana odpowiedź HTTP 400 jest lokalną symulacją.
+Wynik wykonanej weryfikacji — 55/55 testów logiki i spójności stawek, oba widoki przeglądarkowe (390 i 1440 px), brak błędów konsoli aplikacji, brak naruszeń axe A/AA w nowych sekcjach, działający wariant bez JS. Kontrola statyczna ośmiu zmienionych stron HTML przeszła, bez niedziałających lokalnych linków i kotwic, również między katalogami. `git diff --check` bez błędów. W teście błędu formularza oczekiwana odpowiedź HTTP 400 jest lokalną symulacją.
 
-`node --test tests/quote-engine.test.mjs` — 47 scenariuszy. Klasyczny CIT i trzy pakiety, estoński CIT i blokada Start, przejście, konsultacja, e-commerce/mieszany model, kadry, wyciągi, nieznane stawki, OSS, zagranica, roczna opłata i zmiana pakietu w grudniu, KRS, nieprawidłowe wejście i przepełnienie liczb.
+`node --test tests/quote-engine.test.mjs` — 55 testów. Klasyczny CIT i trzy pakiety, estoński CIT i blokada Start, przejście, konsultacja, e-commerce/mieszany model, kadry, wyciągi, nieznane stawki, OSS, zagranica, roczna opłata i zmiana pakietu w grudniu, KRS, nieprawidłowe wejście i przepełnienie liczb.
+
+## Testy form prawnych i potwierdzonej stawki kadrowej
+
+Wszystkie sześć form prawnych sprawdzane jest z każdym pakietem i każdą opcją CIT. Jedynie sp. z o.o. otrzymuje kwoty pakietowe, z zachowaniem wcześniejszych reguł estońskiego CIT i konsultacji przy nieznanym opodatkowaniu. Pozostałe formy nie otrzymują ceny bazowej, sumy ani opłaty rocznej nawet przy przekazaniu wcześniej wybranego pakietu bezpośrednio do modułu obliczeń. Osobna macierz sprawdza indywidualną ścieżkę e-commerce dla każdej formy.
+
+Test spójności potwierdza 75 zł netto miesięcznie za każdą osobę w konfiguracji, opisie usług kadrowych, widocznym FAQ i JSON-LD. Ceny i pozostałe reguły kalkulatora pozostają bez zmian.
 
 ## Testy mobile i desktop
 
 `node tests/quote-browser.cjs` wymaga Playwright i `@axe-core/playwright` dostępnych dla Node. Weryfikacja wykorzystuje rzeczywisty silnik Chromium/Chrome. Pliki strony są dostarczane z lokalnego katalogu przez przechwytywanie żądań. Nie wymaga publikacji ani uruchamiania serwera. Dostępne zmienne środowiskowe `QUOTE_BROWSER_CHANNEL` (np. `chrome`) i `QUOTE_TEST_OUTPUT` (katalog zrzutów i raportu).
 
-Test obejmuje 390 i 1440 px, każdy krok i wynik, brak poziomego przewijania, WCAG A/AA nowych sekcji przez axe, błędne liczby, wybór pakietów, przejście na estoński CIT, konsultację, e-commerce, przekazanie podsumowania, zachowanie wcześniejszej wiadomości i brak duplikatów. Sprawdza też wariant bez JS.
+Test obejmuje 390 i 1440 px, każdy krok i wynik, brak poziomego przewijania, WCAG A/AA nowych sekcji przez axe, błędne liczby, wybór pakietów, przejście na estoński CIT, konsultację, e-commerce, przekazanie podsumowania, zachowanie wcześniejszej wiadomości i brak duplikatów. Sprawdza wszystkie sześć form prawnych, pomijanie kroków cenowych dla form innych niż sp. z o.o., powrót do wyceny po wyborze sp. z o.o. oraz usunięcie starych kwot z podsumowania i wiadomości po zmianie formy prawnej. Sprawdza też wariant bez JS.
 
 ## Testy formularzy i integracji
 
