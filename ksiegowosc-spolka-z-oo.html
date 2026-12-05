@@ -936,68 +936,52 @@
     </section>
 
 
-    <section class="sec sec-soft" aria-labelledby="quote-title">
+
+    <section class="sec sec-soft" aria-labelledby="quote-title" id="wycena-spolki">
       <div class="container">
-        <div class="sec__head"><div class="eyebrow">Orientacyjna wycena</div><h2 id="quote-title">Ile może kosztować księgowość Twojej spółki?</h2>
-          <p class="sub">W pięciu krokach określisz pakiet, znane koszty dodatkowe i zakres do omówienia. Automatyczna wycena pakietów dotyczy wyłącznie spółek z o.o. Pozostałe formy prawne kierujemy do indywidualnej konsultacji i wyceny. Ostateczną cenę potwierdzimy po poznaniu Twojej firmy.</p>
-          <p>Prowadzisz sklep internetowy lub marketplace? <a href="ksiegowosc-ecommerce.html#indywidualna-wycena">Poproś o indywidualną wycenę e-commerce</a>.</p>
+        <div class="quote-intro"><div class="eyebrow">Orientacyjna wycena</div><h2 id="quote-title">Dopasuj księgowość do swojej spółki</h2>
+          <p>Wybierz zakres i sprawdź znane koszty współpracy. Kalkulator dotyczy spółek z o.o. <a href="#kontakt">Inna forma prawna lub pytanie o CIT? Porozmawiajmy.</a></p>
+          <p>Prowadzisz sklep lub marketplace? <a href="ksiegowosc-ecommerce.html#indywidualna-wycena">Poproś o indywidualną wycenę e-commerce →</a></p>
         </div>
         <div class="quote-calculator" id="kalkulator-wyceny" data-quote-calculator>
           <p data-loading>Kalkulator wymaga obsługi JavaScript. Możesz również <a href="#kontakt">opisać spółkę w formularzu kontaktowym</a>.</p>
-          <form id="quote-form" aria-label="Kalkulator orientacyjnej wyceny księgowości" novalidate hidden>
-            <fieldset data-enable disabled>
-              <legend class="sr-only">Dane do orientacyjnej wyceny</legend>
-              <p data-progress>Krok 1 z 5</p>
-              <ol class="quote-progress" aria-label="Etapy kalkulatora"><li data-progress-step aria-current="step">Spółka</li><li data-progress-step>Skala</li><li data-progress-step>Pakiet</li><li data-progress-step>Dodatki</li><li data-progress-step>Wynik</li></ol>
-              <section data-step="1" aria-labelledby="quote-step-1">
-                <h3 id="quote-step-1" tabindex="-1">Poznajmy Twoją spółkę</h3>
-                <p>Opodatkowanie i model działalności pomagają dobrać zakres obsługi.</p>
-                <div class="quote-fields">
-                  <label>Forma prawna<select name="legal" required><option value="">Wybierz formę prawną</option></select></label>
-                  <label>Jak rozlicza się Twoja spółka?<select name="tax" required><option value="">Wybierz sposób opodatkowania</option></select></label>
-                  <label>Branża<select name="industry" required><option value="">Wybierz branżę</option></select></label>
-                  <label>Model działalności<select name="model" required><option value="">Wybierz model działalności</option></select></label>
-                  <label>Czy spółka prowadzi sprzedaż zagraniczną?<select name="foreign" required><option value="">Wybierz odpowiedź</option></select></label>
+          <div data-interactive hidden>
+            <p class="quote-mobile-total" aria-hidden="true"><span>Znane składniki / mies.</span><strong data-mobile-total></strong></p>
+            <div class="quote-layout">
+              <form id="quote-form" aria-label="Kalkulator orientacyjnej wyceny księgowości spółki z o.o." novalidate>
+                <fieldset data-enable disabled>
+                  <legend class="sr-only">Dopasuj zakres współpracy</legend>
+                  <fieldset class="quote-tax"><legend>Sposób opodatkowania</legend><div class="quote-tax-options" data-tax-options></div></fieldset>
+                  <fieldset class="quote-reporting"><legend>Poziom raportowania <small>netto / miesiąc</small></legend><div data-packages></div></fieldset>
+                  <p data-tax-note class="quote-tax-note" hidden>Estoński CIT obejmuje minimum Rozwój, bez dodatkowej dopłaty.</p>
+                  <div data-sliders></div>
+                </fieldset>
+              </form>
+              <aside class="quote-result-card" aria-label="Orientacyjna wycena">
+                <div data-result>
+                  <h3>Suma znanych składników</h3>
+                  <p class="quote-total"><strong data-value="total"></strong><span>netto / miesiąc</span></p>
+                  <dl class="quote-breakdown">
+                    <dt>Pakiet</dt><dd data-value="package"></dd>
+                    <dt>Cena podstawowa</dt><dd data-value="base"></dd>
+                    <dt>Dokumenty / mies.</dt><dd data-value="documents"></dd>
+                    <dt>Operacje bankowe / mies.</dt><dd data-value="bankOperations"></dd>
+                    <dt>Osoby kadrowe</dt><dd data-value="payrollPersons"></dd>
+                    <dt>Koszt kadr</dt><dd data-value="payroll"></dd>
+                  </dl>
+                  <p class="quote-volume-note" data-volume-notice></p>
+                  <div class="quote-annual"><h4>Jedna opłata roczna</h4><p><strong data-value="annual"></strong> netto</p><p>Przy założeniu, że pakiet <span data-value="annual-package"></span> pozostanie aktualny w grudniu. Dodatki zmienne nie zwiększają tej opłaty.</p>
+                    <details><summary>Co obejmuje zamknięcie roku?</summary><p>Standardowe zamknięcie ksiąg, przygotowanie sprawozdania finansowego oraz CIT-8 albo CIT-8E. Korekty lat ubiegłych, audyty i niestandardowe czynności wyceniamy osobno.</p></details>
+                  </div>
+                  <p class="quote-krs">Złożenie SF w KRS jest osobno płatne i wyceniane indywidualnie.</p>
                 </div>
-                <p data-route-note role="status"></p>
-              </section>
-              <section data-step="2" aria-labelledby="quote-step-2" hidden>
-                <h3 id="quote-step-2" tabindex="-1">Jaka jest skala działalności?</h3>
-                <p>Podaj orientacyjne liczby z typowego miesiąca. Wpisz 0, jeśli dana pozycja nie występuje. Liczba wyciągów oznacza całe wyciągi, a nie pojedyncze operacje bankowe.</p>
-                <div class="quote-fields">
-                  <label>Dokumenty zakupowe / miesiąc<input name="purchases" type="number" min="0" step="1" inputmode="numeric" required><small>Dokumenty kosztowe, bez zamówień sprzedażowych.</small></label>
-                  <label>Wyciągi bankowe / miesiąc<input name="statements" type="number" min="0" step="1" inputmode="numeric" required><small>Policz wyciągi ze wszystkich rachunków.</small></label>
-                  <label>Ile osób obejmuje obsługa kadrowo-płacowa w typowym miesiącu?<input name="payrollPersons" type="number" min="0" step="1" inputmode="numeric" required><small>75 zł netto miesięcznie za osobę, niezależnie od rodzaju umowy. Podaj osoby, dla których w danym miesiącu wykonujemy czynności kadrowo-płacowe — nie liczbę umów.</small></label>
-                  <label>Rachunki bankowe<input name="accounts" type="number" min="0" step="1" inputmode="numeric" required><small>Pomaga nam ocenić organizację rozliczeń.</small></label>
-                </div>
-                <p class="quote-notice">Obsługę dokumentów zakupowych i wyciągów wycenimy indywidualnie. Podane liczby nie tworzą automatycznej dopłaty.</p>
-              </section>
-              <section data-step="3" aria-labelledby="quote-step-3" hidden>
-                <h3 id="quote-step-3" tabindex="-1">Wybierz poziom współpracy</h3>
-                <p>Wszystkie kwoty są netto. Ceny bazowe wskazują punkt wyjścia do ustalenia zakresu.</p>
-                <p data-tax-note class="quote-notice" hidden>Estoński CIT wymaga minimum pakietu Rozwój. Bieżąca obsługa jest w pakiecie, bez osobnej dopłaty.</p>
-                <p data-planned-note class="quote-notice" hidden>Analizę przejścia na estoński CIT i wdrożenie wycenimy osobno. Po przejściu minimalny pakiet bieżącej obsługi to Rozwój.</p>
-                <div class="quote-packages" data-packages></div>
-              </section>
-              <section data-step="4" aria-labelledby="quote-step-4" hidden>
-                <h3 id="quote-step-4" tabindex="-1">Dobierz dodatkowe usługi</h3>
-                <p>Zaznacz zakres, który mamy uwzględnić. VAT OSS w standardowym uzgodnionym zakresie jest już w Rozwoju i Strategii.</p>
-                <div class="quote-extras">
-                  <label><input type="checkbox" name="payroll">Kadry i płace <small>Stawka wynosi 75 zł netto miesięcznie za osobę objętą obsługą, niezależnie od rodzaju umowy. Liczbę osób podajesz w kroku 2. Szczegóły znajdziesz w <a href="oferta.html#kadry-place">ofercie kadrowej</a>.</small></label>
-                  <label><input type="checkbox" name="oss">VAT OSS</label>
-                  <label><input type="checkbox" name="reports">Raportowanie ponad zakres pakietu</label>
-                  <label><input type="checkbox" name="foreignExtra">Dodatkowe rozliczenia zagraniczne</label>
-                  <label><input type="checkbox" name="transfers">Realizacja przelewów</label>
-                  <label><input type="checkbox" name="krs">Złożenie sprawozdania finansowego w KRS <small>Osobna usługa wyceniana indywidualnie.</small></label>
-                </div>
-                <label>Inne potrzeby <span>(opcjonalnie)</span><textarea name="other" maxlength="1000" placeholder="Krótko opisz dodatkowy zakres. Nie podawaj danych osobowych klientów ani haseł."></textarea></label>
-                <div class="quote-fields"><label>Pakiet zakładany na grudzień<select name="decemberPackage"><option value="same">Taki jak wybrany powyżej</option></select><small>Jedna opłata roczna odpowiada abonamentowi pakietu obowiązującego w grudniu. Dodatki zmienne nie zwiększają jej podstawy.</small></label></div>
-              </section>
-              <section data-result aria-live="polite" hidden></section>
-              <p data-status role="alert" class="quote-status"></p>
-              <div class="quote-actions"><button type="button" class="quote-button quote-button--back" data-back hidden>Wstecz</button><button type="submit" class="quote-button" data-next>Dalej</button></div>
-            </fieldset>
-          </form>
+                <p data-result-error hidden>Popraw zaznaczone wartości. Wpisz całkowite liczby od 0.</p>
+                <button type="button" class="quote-button" data-handoff disabled>Poproś o indywidualną wycenę</button>
+                <p class="quote-contact-note">Sprawdzisz i edytujesz wiadomość przed wysłaniem. To orientacyjny szacunek, nie wiążąca oferta.</p>
+              </aside>
+            </div>
+            <p class="sr-only" data-live-status role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
         </div>
       </div>
     </section>

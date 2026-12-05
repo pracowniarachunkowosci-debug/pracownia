@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {quoteConfig as config} from '../assets/js/quote-config.mjs';
-import {annualFee, calculateQuote, parseCount, quoteSummary, validate} from '../assets/js/quote-engine.mjs';
+import {annualFee, calculateQuote, packageForTax, parseCount, quoteSummary, validate} from '../assets/js/quote-engine.mjs';
 
 const sample = (changes = {}) => ({
   legal: 'zoo', tax: 'cit9', industry: 'services', model: 'services', foreign: 'no',
-  purchases: '40', statements: '2', payrollPersons: '0', accounts: '1',
+  documents: '40', bankOperations: '2', payrollPersons: '0',
   package: 'start', decemberPackage: 'same', payroll: false, oss: false,
   reports: false, foreignExtra: false, transfers: false, krs: false, other: '', ...changes
 });
@@ -14,7 +14,7 @@ const sample = (changes = {}) => ({
 for (const [legal, label] of Object.entries(config.options.legal)) {
   test(`legal form ${label}: only sp. z o.o. receives package amounts`, () => {
     for (const [pkg, expected] of [['start',900], ['rozwoj',1400], ['strategia',2500]]) {
-      for (const tax of ['cit9', 'cit19', 'estonian', 'planned', 'unknown']) {
+      for (const tax of ['classic', 'cit9', 'cit19', 'estonian', 'planned', 'unknown']) {
         // Filled-in package/quantities must not bypass the legal-form gate.
         const input = sample({legal, tax, package:pkg, payroll:true, payrollPersons:5});
         const result = calculateQuote(input);
@@ -65,7 +65,7 @@ test('payroll stays 75 per person in config, service description, FAQ and JSON-L
   assert.doesNotMatch(offer, /(?:50|70) zł netto miesięcznie za (?:osobę|pracownika)/);
 });
 
-for (const tax of ['cit9', 'cit19']) {
+for (const tax of ['classic', 'cit9', 'cit19']) {
   for (const [pkg, expected] of [['start', 900], ['rozwoj', 1400], ['strategia', 2500]]) {
     test(`${tax} / ${pkg} preserves approved base and annual fee`, () => {
       const result = calculateQuote(sample({tax, package: pkg}));
@@ -121,14 +121,15 @@ test('unselected payroll is excluded and explicitly reported', () => {
   assert.equal(result.knownMonthly,900);
   assert.ok(result.included.some(x => x.includes('nie zostały wybrane')));
 });
-for (const statements of [0,1,2,3,100]) test(`bank statements ${statements} do not become free or per-operation charges`, () => {
-  const result = calculateQuote(sample({statements}));
+for (const bankOperations of [0,1,2,3,100,10001]) test(`bank operations ${bankOperations} are scope data, never automatic charges`, () => {
+  const result = calculateQuote(sample({bankOperations}));
   assert.equal(result.knownMonthly,900);
   assert.equal(result.monthlyTotal,null);
-  assert.ok(result.manual.some(x => x.includes('wyciągów')));
+  assert.equal(result.quantities.bankOperations,bankOperations);
+  assert.ok(result.manual.some(x => x.includes('operacji bankowych')));
 });
 test('zero documents still cannot prove an approved package limit', () => {
-  assert.equal(calculateQuote(sample({purchases:0,statements:0})).monthlyTotal,null);
+  assert.equal(calculateQuote(sample({documents:0,bankOperations:0})).monthlyTotal,null);
   assert.equal(config.packages.start.documentLimit,null);
   assert.equal(config.packages.start.documentOverage,null);
   for (const amount of Object.values(config.manual)) assert.equal(amount,null);
@@ -166,10 +167,10 @@ test('December package alone determines closing, despite payroll and monthly pac
 test('Estonian CIT cannot use December Start', () => {
   assert.equal(calculateQuote(sample({tax:'estonian',package:'rozwoj',decemberPackage:'start'})).status,'invalid');
 });
-for (const value of ['', ' ', '-1', '1.5', '1e3', 'Infinity', 'NaN', '0x10', 'abc', null, undefined, true, 9007199254740992]) {
+for (const value of [' ', '-1', '1.5', '1e3', 'Infinity', 'NaN', '0x10', 'abc', null, undefined, true, 9007199254740992]) {
   test(`invalid counts are not silently zeroed: ${String(value)}`, () => {
     assert.equal(parseCount(value),null);
-    assert.equal(calculateQuote(sample({statements:value})).status,'invalid');
+    for (const key of Object.keys(config.quantities)) assert.equal(calculateQuote(sample({[key]:value})).status,'invalid');
   });
 }
 test('safe integer overflow cannot yield an estimate', () => {
@@ -180,4 +181,53 @@ test('invalid packages, enums, booleans and long messages cannot enter calculati
     assert.equal(calculateQuote(sample(changes)).status,'invalid');
   }
   assert.throws(()=>annualFee('missing'),RangeError);
+});
+
+test('minimal single-page input needs no qualification fields or zero entry', () => {
+  const input = {legal:'zoo',tax:'classic',package:'start',documents:'',bankOperations:'',payrollPersons:''};
+  const result = calculateQuote(input);
+  assert.equal(parseCount(''),0);
+  assert.equal(result.knownMonthly,900);
+  assert.equal(result.payrollCost,0);
+  assert.deepEqual(result.quantities,{documents:0,bankOperations:0,payrollPersons:0});
+  assert.doesNotMatch(quoteSummary(input,result),/undefined|Branża:|Model działalności:|Sprzedaż zagraniczna:/);
+});
+test('Estonian selection promotes Start, preserves higher package, and classic unlocks Start', () => {
+  assert.equal(packageForTax('estonian','start'),'rozwoj');
+  assert.equal(packageForTax('estonian','rozwoj'),'rozwoj');
+  assert.equal(packageForTax('estonian','strategia'),'strategia');
+  assert.equal(packageForTax('classic','start'),'start');
+  assert.equal(packageForTax('classic','rozwoj'),'rozwoj');
+});
+test('slider scales are central UI choices and never cap manually entered counts', () => {
+  assert.deepEqual(Object.keys(config.sliders),Object.keys(config.quantities));
+  for (const [key,scale] of Object.entries(config.sliders)) {
+    assert.equal(scale.min,0); assert.equal(scale.initial,0); assert.equal(scale.step,1);
+    const result = calculateQuote(sample({[key]:scale.max+10000,payroll:true}));
+    assert.notEqual(result.status,'invalid');
+    assert.equal(result.quantities[key],scale.max+10000);
+  }
+});
+for (const [pkg,base] of [['start',900],['rozwoj',1400],['strategia',2500]]) {
+  test(`single person count at 0/1/2/5/30 in ${pkg}: one payroll charge and unchanged annual basis`, () => {
+    for (const count of [0,1,2,5,30]) {
+      const input = {legal:'zoo',tax:'classic',package:pkg,documents:1234,bankOperations:5678,payrollPersons:count};
+      const result = calculateQuote(input);
+      assert.equal(result.payrollCost,count*75);
+      assert.equal(result.knownMonthly,base+count*75);
+      assert.equal(result.annual.amount,base);
+      assert.equal(result.lines.length,count ? 2 : 1);
+      assert.equal(result.monthlyTotal,null);
+      const summary=quoteSummary(input,result);
+      assert.match(summary,/Dokumenty księgowe \/ miesiąc: 1234/);
+      assert.match(summary,/Operacje bankowe \/ miesiąc: 5678/);
+      assert.ok(summary.includes(config.volumeNotice));
+      assert.doesNotMatch(summary,/Wyciągi|Rachunki bankowe/);
+    }
+  });
+}
+test('safe payroll multiplication cannot overflow when the base is added', () => {
+  const count=Math.floor(Number.MAX_SAFE_INTEGER/75);
+  assert.equal(Number.isSafeInteger(count*75),true);
+  assert.equal(calculateQuote(sample({payroll:true,payrollPersons:count})).status,'invalid');
 });
