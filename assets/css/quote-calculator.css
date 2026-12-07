@@ -17,55 +17,21 @@
 .quote-layout {display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:24px; align-items:start;}
 .quote-calculator form {background:#fff; border:1px solid #d5dce5; border-radius:20px; padding:24px; min-width:0;}
 .quote-calculator fieldset {border:0; margin:0; padding:0; min-width:0;}
-.quote-calculator legend {font-size:15px; font-weight:800; margin:0 0 10px; padding:0;}
-.quote-calculator legend small {font-size:12px; font-weight:400; margin-left:6px; color:#475569;}
-.quote-tax-options {display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:20px;}
-.quote-tax-choice, .quote-choice {cursor:pointer; border:1px solid #b9c5d2; border-radius:10px; background:#fff;}
-.quote-tax-choice {display:flex; align-items:center; gap:8px; padding:12px; min-height:48px; font-weight:700; font-size:14px;}
-.quote-choice {display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:10px; align-items:center; padding:11px 12px; margin-bottom:8px; min-height:60px;}
-.quote-choice-copy strong {font-size:14px; line-height:1.35; display:block; font-weight:700;}
-.quote-choice-copy small {display:block; font-size:12px; color:#475569; margin-top:3px;}
-.quote-choice-price {font-size:16px; font-weight:800; white-space:nowrap;}
-.quote-tax-choice:has(:checked), .quote-choice:has(:checked) {background:#fff9dd; border-color:#0d1b2a; box-shadow:inset 0 0 0 1px #0d1b2a;}
-.quote-choice.is-disabled {background:#f1f5f9; color:#586679; cursor:not-allowed;}
-.quote-calculator input[type=radio] {width:18px; height:18px; margin:0; accent-color:#0d1b2a;}
-.quote-tax-note {font-size:13px; line-height:1.5; margin:6px 0 12px; color:#475569;}
-.quote-slider {margin-top:19px;}
-.quote-slider-heading {display:flex; justify-content:space-between; gap:16px; align-items:center;}
-.quote-slider-heading label {font-size:14px; font-weight:750; line-height:1.4; max-width:76%;}
-.quote-calculator input[type=number] {width:100px; min-width:88px; min-height:44px; margin:0; border:1px solid #9aabbd; border-radius:8px; background:#fff; color:#0d1b2a; padding:8px; font:inherit; font-size:16px; font-weight:700; text-align:center;}
-.quote-calculator input[type=range] {display:block; width:100%; min-height:32px; padding:0; margin:4px 0 0; border:0; accent-color:#0d1b2a; cursor:pointer; box-shadow:none;}
-.quote-scale {display:flex; justify-content:space-between; font-size:11px; color:#475569; margin-top:-3px;}
+.quote-field + .quote-field {margin-top:20px;}
+.quote-field label {display:block; font-size:14px; font-weight:750; line-height:1.4; margin-bottom:8px;}
+.quote-calculator input[type=number] {display:block; width:100%; min-height:48px; margin:0; border:1px solid #9aabbd; border-radius:8px; background:#fff; color:#0d1b2a; padding:10px 12px; font:inherit; font-size:18px; font-weight:700;}
 .quote-help {font-size:12px; line-height:1.45; color:#475569; margin:4px 0 0;}
 .quote-error {font-size:13px; line-height:1.4; color:#a11919; margin:4px 0 0;}
 .quote-calculator :focus-visible {outline:3px solid #1d5cb0; outline-offset:3px;}
 .quote-calculator [aria-invalid=true] {border-color:#ad2020!important; outline:2px solid #ad2020;}
-.quote-result-card {position:sticky; top:96px; padding:26px; border-radius:20px; background:#0d1b2a; color:#fff; min-width:0;}
-.quote-result-card h3 {font-size:16px; font-weight:600; color:#fff; margin:0 0 8px;}
-.quote-total {margin:0 0 20px;}
-.quote-total strong {display:block; font-size:clamp(30px,3vw,42px); line-height:1.2; color:#ffdf60; overflow-wrap:anywhere;}
+.quote-result-card {padding:26px; border-radius:20px; background:#0d1b2a; color:#fff; min-width:0;}
+.quote-total {margin:0 0 16px; font-size:16px; line-height:1.5;}
+.quote-total strong {display:block; font-size:clamp(30px,3vw,42px); line-height:1.2; color:#ffdf60; overflow-wrap:anywhere; margin:8px 0 4px;}
 .quote-total span {font-size:13px; color:#e1e9f1;}
-.quote-breakdown {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; font-size:13px; line-height:1.5; margin:0 0 18px;}
-.quote-breakdown dt {color:#d7e2ee;}
-.quote-breakdown dd {text-align:right; margin:0; font-weight:700; overflow-wrap:anywhere; max-width:190px;}
-.quote-price-calculation {font-size:12px; line-height:1.6; color:#e1e9f1; margin:-6px 0 18px;}
-.quote-volume-breakdown {border-top:1px solid #415367; padding-top:16px;}
-.quote-volume-breakdown h4 {font-size:14px; color:#fff; margin:0 0 12px;}
-.quote-conversions {grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-bottom:12px;}
-.quote-conversions dd {font-weight:400; max-width:none;}
-.quote-equivalents {font-size:13px; line-height:1.6; margin:0; color:#e1e9f1;}
-.quote-equivalents strong {color:#ffdf60; font-size:17px;}
-.quote-volume-note {padding:12px 14px; border-left:3px solid #ffcc00; background:#1b2f43; font-size:13px; line-height:1.6; margin:16px 0;}
-.quote-annual {border-top:1px solid #415367; padding-top:16px;}
-.quote-annual h4 {font-size:14px; color:#fff; margin:0 0 6px;}
-.quote-annual p {font-size:12px; color:#e1e9f1; line-height:1.5; margin:6px 0;}
-.quote-annual strong {font-size:21px; color:#fff;}
-.quote-annual summary {font-size:12px; padding:6px 0; min-height:32px; cursor:pointer; color:#fff;}
-.quote-krs {font-size:12px; line-height:1.5; color:#e1e9f1; margin:10px 0 16px;}
+.quote-annual-note {font-size:12px; line-height:1.6; color:#e1e9f1; margin:0 0 24px;}
 .quote-button {display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; padding:12px 16px; border:2px solid #ffcc00; border-radius:10px; font:inherit; font-size:14px; font-weight:850; background:#ffcc00; color:#0d1b2a; cursor:pointer; text-align:center;}
 .quote-button:disabled {background:#a6afbb; border-color:#a6afbb; cursor:not-allowed;}
 .quote-contact-note {font-size:11px; line-height:1.55; color:#d7e2ee; margin:10px 0 0;}
-.quote-mobile-total {display:none;}
 .quote-notice {border-left:4px solid #d4a600; padding:14px 18px; background:#fffbed;}
 .ecommerce-brief {scroll-margin-top:100px;}
 .ecommerce-brief details {border:1px solid #d5dce5; border-radius:12px; padding:18px 22px; margin:12px 0; background:#fff;}
@@ -79,18 +45,6 @@
   .quote-ecommerce-cta {width:100%;}
   .quote-layout {grid-template-columns:1fr; gap:16px;}
   .quote-calculator form, .quote-result-card {padding:18px; border-radius:16px;}
-  .quote-result-card {position:static;}
-  .quote-tax-choice {padding:10px; font-size:13px;}
-  .quote-choice {gap:8px; padding:10px;}
-  .quote-choice-copy strong {font-size:13px;}
-  .quote-choice-price {font-size:14px;}
-  .quote-slider-heading label {font-size:13px;}
-  .quote-slider-heading {gap:10px;}
-  .quote-calculator input[type=number] {width:88px; min-width:88px;}
-  .quote-breakdown {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
-  .quote-mobile-total {display:flex; justify-content:space-between; align-items:center; gap:10px; position:sticky; top:74px; z-index:5; border-radius:10px; background:#0d1b2a; color:#fff; padding:10px 14px; margin:0 0 12px; box-shadow:0 3px 12px #0d1b2a22;}
-  .quote-mobile-total span {font-size:11px;}
-  .quote-mobile-total strong {font-size:17px; color:#ffdf60; overflow-wrap:anywhere;}
   .quote-calculator {scroll-margin-top:85px;}
   .quote-intro h2 {font-size:28px;}
   .quote-intro p {font-size:14px;}
