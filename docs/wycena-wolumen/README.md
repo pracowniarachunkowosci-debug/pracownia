@@ -1,5 +1,42 @@
 # Kalkulator: pełna wycena wolumenu
 
+## Aktualna wersja: trzy liczby — 7 grudnia 2026
+
+Korekta po scaleniu PR #31, od `main` / `c71043fba39708a6422ffad7e3a95e9f7d3c7267`, na gałęzi `codex/kalkulator-trzy-pola`. Poniższe ustalenia zastępują wcześniejszy model sześciu pól i wyboru pakietu opisany w historycznej części raportu.
+
+Kalkulator pyta wyłącznie o liczbę dokumentów miesięcznie, liczbę operacji bankowych miesięcznie i liczbę pracowników. Każda pozycja ma jedno pole liczbowe bez suwaka. Dokumenty krajowe i zagraniczne wpisuje się razem, bez operacji bankowych. Usunięto pytanie o CIT, wybór pakietu, dodatkowe kategorie, wzory i tabelę przeliczeń. Jest tylko jeden wynik: „Szacunkowy koszt od X zł netto miesięcznie”, a pod nim jedno zdanie o osobnej opłacie rocznej.
+
+### Obliczenie
+
+Do wyboru progu używamy `dokumenty + operacje bankowe / 2`, zachowując połówki bez zaokrąglania. Następnie stosujemy niezmieniony cennik Start: 900 / 1300 / 1700 / 2200 / 2700 / 3200 / 3700 / 4200 / 4700 zł dla kolejnych progów do 400, a powyżej 400: 4700 zł + 6,20 zł za każdy dokument przeliczeniowy nadwyżki. Do wyniku dodajemy `pracownicy × 75 zł`.
+
+Przykład podglądu: 35 dokumentów łącznie, 40 operacji, 5 pracowników → **od 2075 zł netto miesięcznie**. Regresja 500 dokumentów + 1000 operacji → **od 8420 zł przed pracownikami**. Opłata roczna nie jest dodawana do wyniku miesięcznego; pozostaje według podstawowej ceny pakietu grudniowego.
+
+Silnik i konfiguracja zostały uproszczone do tego modelu. Nie klasyfikujemy klienta jako rozliczającego konkretny CIT ani nie zapisujemy jego rzekomego wyboru pakietu. To szacunek „od” oparty na cenniku Start; zakres współpracy klient uzgadnia przez istniejący kontakt. Treści oferty i zasady usług poza kalkulatorem są bez zmian.
+
+### Formularz i ograniczenie zakresu
+
+Zachowano poprawkę `8296944`: jedna aktualna wycena jest dołączana do formularza osobno od edytowalnej wiadomości klienta. Zmiana dowolnej z trzech liczb odświeża dołączoną kwotę bez ponownego kliknięcia CTA. Nie ma podwójnych podsumowań. Błędne dane usuwają nieaktualną wycenę; odznaczenie dołączenia i reset formularza nadal działają. Bez automatycznej wysyłki.
+
+HTML poza sekcją kalkulatora jest identyczny z bazą. Formularz kontaktowy, panel i ścieżka e-commerce, oferta, SEO, JSON-LD, Bookings, analityka i pozostałe integracje nie zostały zmienione. Generator autonomiczny pozostaje nietknięty. Puste pole = 0; ujemne, ułamkowe, nieprawidłowe i zbyt duże wartości blokują wynik oraz CTA.
+
+### Wyniki końcowej weryfikacji
+
+- `node --test tests/quote-engine.test.mjs`: **34/34 PASS** — porównanie cen do zatwierdzonego main, wszystkie granice i połówki, kadry 0/1/2/5/30, nadwyżka, walidacja, przepełnienia i podsumowanie bez wzorów.
+- `node tests/quote-browser.cjs`: **PASS**, mobile **390 × 844** i desktop **1440 × 1000**. Na szerokość: dokładnie trzy pola, jedna cena, 27 sprawdzeń progów, 5 przypadków zatrudnienia, aktualizacja każdego pola i jego aktualnej kwoty w formularzu, brak przeładowania, zachowanie notatek i obu CTA. Osobno fallback bez JavaScript.
+- **0 naruszeń axe** w czterech stanach kalkulatora i ścieżce e-commerce na obu szerokościach; obsługa klawiaturą działa. **0 błędów JS i nieoczekiwanych błędów konsoli**, brak poziomego przewijania. Podglądy obejrzano.
+- Formularze testowane z lokalnie przechwyconą wysyłką; żadne dane testowe nie zostały dostarczone do usług zewnętrznych.
+- `python tests/quote-static.py`: **PASS** — również pełne porównanie HTML poza kalkulatorem i niezmienności panelu e-commerce; **0 niedziałających lokalnych linków**.
+- `git diff --check`: **PASS**.
+
+Artefakty: `C:/materiały marketing/wycena-trzy-pola-qa/390-calculator.png`, `1440-calculator.png`, pełne sekcje `*-section.png` oraz `browser-report.json`. Audyt axe i klawiatury nie zastępuje pełnej oceny wszystkich czytników ekranu.
+
+Zmiany obejmują tylko moduły i style kalkulatora, jego sekcję HTML, powiązane trzy pliki testów i ten raport — łącznie 9 plików. Przygotowano do przeglądu, bez merge i publikacji.
+
+---
+
+## Historyczny raport PR #31 — sześć pól
+
 Weryfikacja: **7 grudnia 2026**. Baza: `main`, commit `174c1ec7abb05b63bc367bc10989e212b01b641b`. Gałąź: `codex/kalkulator-wolumen`. Zmiany tylko do przeglądu w draft PR, bez merge i publikacji. Ten dokument zastępuje opis wyceny ograniczonej do bazy i kadr z [raportu PR #29](../kalkulator-ux-2027/README.md).
 
 ## Wynik i zasady

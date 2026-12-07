@@ -5,7 +5,7 @@ from urllib.parse import urlparse, unquote
 import json, re, subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = '174c1ec7abb05b63bc367bc10989e212b01b641b'
+BASE = 'c71043fba39708a6422ffad7e3a95e9f7d3c7267'
 def baseline(file): return subprocess.check_output(['git','show',f'{BASE}:{file}'],cwd=ROOT).decode('utf-8')
 
 class HTML(HTMLParser):
@@ -103,4 +103,12 @@ html=(ROOT/'ksiegowosc-spolka-z-oo.html').read_text(encoding='utf-8')
 widget=html.split('<section class="sec sec-soft" aria-labelledby="quote-title"')[1].split('</section>')[0]
 assert all(marker not in widget for marker in ['data-step','data-next','data-back','data-progress'])
 assert widget.count('data-handoff')==1
+section_pattern=r'<section class="sec sec-soft" aria-labelledby="quote-title".*?</section>'
+assert re.sub(section_pattern,'',html,flags=re.S)==re.sub(section_pattern,'',baseline('ksiegowosc-spolka-z-oo.html'),flags=re.S),'page outside calculator changed'
+assert all(marker not in widget for marker in ['data-sliders','data-tax-options','data-packages','data-conversions','data-mobile-total'])
+assert 'data-fields' in widget and 'data-annual-notice' in widget
+assert widget.count('data-value="total"')==1
+old_promo=re.search(r'<aside class="quote-ecommerce-promo".*?</aside>',baseline('ksiegowosc-spolka-z-oo.html'),re.S).group()
+assert old_promo in html,'ecommerce promo changed'
+assert re.findall(r'\.quote-ecommerce[^{}]*\{[^}]*\}',baseline(css_file))==re.findall(r'\.quote-ecommerce[^{}]*\{[^}]*\}',(ROOT/css_file).read_text(encoding='utf-8')),'ecommerce promo styles changed'
 print(json.dumps({'baseline':BASE,'files':report,'protectedFiles':'unchanged','internalRates':'absent'},ensure_ascii=False,indent=2))
