@@ -1,7 +1,9 @@
 import {quoteConfig as config} from './quote-config.mjs';
 
 const owns = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-export const money = value => new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 0}).format(value) + ' zł';
+export const countText = value => new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 2}).format(value);
+export const money = value => countText(value) + ' zł';
+export const conversionText = row => `${countText(row.count)} ${row.operator} ${row.divisorOrFactor} = ${countText(row.equivalents)}`;
 
 // Optional empty fields mean zero. Malformed, negative or unsafe values never do.
 export function parseCount(value) {
@@ -60,6 +62,44 @@ export function annualFee(decemberPackage) {
   return config.packages[decemberPackage].monthly;
 }
 
+function volumeQuote(input) {
+  const {categories, unitsPerDocument, tiers, overage} = config.volume;
+  let units = 0;
+  const breakdown = [];
+  for (const [key, category] of Object.entries(categories)) {
+    const count = parseCount(input[key]);
+    const contribution = count * category.units;
+    if (!Number.isSafeInteger(contribution) || !Number.isSafeInteger(units + contribution)) {
+      return {errors: {[key]: 'Podana liczba jest zbyt duża do dokładnego obliczenia.'}};
+    }
+    units += contribution;
+    breakdown.push({key, ...category, count, equivalents: contribution / unitsPerDocument});
+  }
+  const total = units / unitsPerDocument;
+  const index = tiers.findIndex(tier => units <= tier.upTo * unitsPerDocument);
+  const tier = index < 0 ? tiers.at(-1) : tiers[index];
+  const lower = index <= 0 ? 0 : tiers[index - 1].upTo;
+  const excessUnits = index < 0 ? units - tier.upTo * unitsPerDocument : 0;
+  const rateCents = overage.rateCents[input.package];
+  // Rates are divisible by four; all prices remain exact integer grosz.
+  const excessCents = excessUnits * (rateCents / unitsPerDocument);
+  const amountCents = tier.prices[input.package] * 100 + excessCents;
+  if (!Number.isSafeInteger(amountCents)) {
+    return {errors: Object.fromEntries(breakdown.filter(row => row.count).map(row => [row.key, 'Podane liczby są zbyt duże do dokładnej wyceny.']))};
+  }
+  return {
+    total, breakdown, amountCents,
+    tier: {
+      lower: index < 0 ? tier.upTo : lower, upper: index < 0 ? null : tier.upTo,
+      label: index < 0 ? `Powyżej ${tier.upTo}` : lower === 0 ? `0–${tier.upTo}` : `Powyżej ${lower} do ${tier.upTo}`
+    },
+    excess: excessUnits / unitsPerDocument,
+    calculation: index < 0
+      ? `${money(tier.prices[input.package])} + ${countText(excessUnits / unitsPerDocument)} × ${money(rateCents / 100)} = ${money(amountCents / 100)}`
+      : `Cena dla wybranego progu: ${money(amountCents / 100)}`
+  };
+}
+
 export function calculateQuote(rawInput) {
   const input = normalized(rawInput);
   const errors = validate(input);
@@ -67,13 +107,16 @@ export function calculateQuote(rawInput) {
   const route = routeFor(input);
   if (route !== 'standard') return {status: 'requires_manual_quote', route, monthlyTotal: null};
   const pkg = config.packages[input.package];
-  const lines = [{label: `Pakiet ${pkg.name} — cena bazowa`, amount: pkg.monthly}];
-  const manual = [config.volumeNotice];
+  const volume = volumeQuote(input);
+  if (volume.errors) return {status: 'invalid', errors: volume.errors};
+  const packageCost = volume.amountCents / 100;
+  const lines = [{label: `Pakiet ${pkg.name} — wycena wolumenu`, amount: packageCost}];
+  const manual = [];
   const included = [];
   if (input.payroll) {
     const count = parseCount(input.payrollPersons);
     const amount = count * config.payroll.person;
-    if (!Number.isSafeInteger(amount)) return {status: 'invalid', errors: {payrollPersons: 'Podana liczba jest zbyt duża.'}};
+    if (!Number.isSafeInteger(amount * 100)) return {status: 'invalid', errors: {payrollPersons: 'Podana liczba jest zbyt duża.'}};
     if (count) lines.push({label: `Kadry i płace (${count} os.)`, amount});
     else included.push('Kadry i płace — wskazano 0 osób wymagających obsługi w typowym miesiącu.');
   } else included.push('Kadry i płace nie zostały wybrane do obsługi.');
@@ -87,14 +130,16 @@ export function calculateQuote(rawInput) {
   if (input.reports) manual.push('Dodatkowe raportowanie ponad zakres pakietu — indywidualna wycena.');
   if (input.transfers) manual.push('Realizacja przelewów — stawka wymaga indywidualnej wyceny.');
   if (input.other.trim()) manual.push('Inne wskazane potrzeby — indywidualna wycena.');
-  const knownMonthly = lines.reduce((sum, line) => sum + line.amount, 0);
-  if (!Number.isSafeInteger(knownMonthly)) return {status: 'invalid', errors: {payrollPersons: 'Podane liczby są zbyt duże.'}};
+  const payrollCost = input.payroll ? parseCount(input.payrollPersons) * config.payroll.person : 0;
+  const totalCents = volume.amountCents + payrollCost * 100;
+  if (!Number.isSafeInteger(totalCents)) return {status: 'invalid', errors: {payrollPersons: 'Podane liczby są zbyt duże.'}};
+  const knownMonthly = totalCents / 100;
   const decemberPackage = input.decemberPackage === 'same' ? input.package : input.decemberPackage;
   return {
-    status: 'requires_manual_quote', route, package: input.package, base: pkg.monthly,
-    lines, included, manual, knownMonthly, monthlyTotal: null,
+    status: manual.length ? 'requires_manual_quote' : 'estimate', route, package: input.package, base: pkg.monthly,
+    volume, packageCost, lines, included, manual, knownMonthly, monthlyTotal: manual.length ? null : knownMonthly,
     quantities: Object.fromEntries(Object.keys(config.quantities).map(key => [key, parseCount(input[key])])),
-    payrollCost: input.payroll ? parseCount(input.payrollPersons) * config.payroll.person : 0,
+    payrollCost,
     annual: {package: decemberPackage, amount: annualFee(decemberPackage)},
     krs: {selected: input.krs, amount: config.manual.krsFiling, status: 'requires_manual_quote'}
   };
@@ -108,12 +153,17 @@ export function quoteSummary(rawInput, result) {
   }
   if (result.route !== 'standard') return rows.concat('Proszę o konsultację i indywidualną wycenę.').join('\n');
   for (const [key, label] of Object.entries(config.quantities)) rows.push(`${label}: ${result.quantities[key]}`);
+  rows.push('Przeliczenie miesięcznego wolumenu (każda pozycja tylko raz):');
+  rows.push(...result.volume.breakdown.map(row => `${row.label}: ${conversionText(row)}`));
+  rows.push(`Łącznie: ${countText(result.volume.total)} dokumentów przeliczeniowych. Próg: ${result.volume.tier.label}.`);
+  rows.push(result.volume.calculation);
   rows.push(...result.lines.map(line => `${line.label}: ${money(line.amount)} netto / mies.`));
-  rows.push(`Suma znanych składników: ${money(result.knownMonthly)} netto / mies. Pełny koszt wymaga indywidualnej wyceny.`);
-  rows.push(`Opłata roczna: ${money(result.annual.amount)} netto przy założeniu pakietu ${config.packages[result.annual.package].name} w grudniu. Bez dodatków zmiennych.`);
+  rows.push(`Orientacyjny koszt miesięczny wolumenu i kadr: ${money(result.knownMonthly)} netto. Dodatkowe usługi wyceniane osobno.`);
+  rows.push(`Opłata roczna: ${money(result.annual.amount)} netto przy założeniu pakietu ${config.packages[result.annual.package].name} w grudniu. Osobno od wyceny miesięcznej; bez dopłat za wolumen, kadr i innych dodatków zmiennych.`);
+  rows.push(config.volumeNotice);
   rows.push(...result.included, ...result.manual);
   rows.push('Złożenie SF w KRS jest osobną, dodatkowo płatną usługą wycenianą indywidualnie.');
   if (input.other.trim()) rows.push(`Inne potrzeby: ${input.other.trim()}`);
-  rows.push('To szacunek zakresu i znanych składników, nie wiążąca oferta.');
+  rows.push('To orientacyjny szacunek, nie wiążąca oferta.');
   return rows.join('\n');
 }

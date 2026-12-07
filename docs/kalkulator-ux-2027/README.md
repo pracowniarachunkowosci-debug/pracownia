@@ -1,5 +1,7 @@
 # Jednostronicowy kalkulator — UX revision 2027
 
+> Raport historyczny PR #29. Aktualny model uwzględniający przeliczniki i pełną wycenę wolumenu opisuje [raport z 7 grudnia 2026](../wycena-wolumen/README.md).
+
 Weryfikacja: 5 grudnia 2026. Baza: aktualny `main` po scaleniu PR #28, commit `0959ea9e81b4899e093b65e8ab836adb18abbeb0`. Gałąź: `codex/kalkulator-jeden-widok-2027`. Zmiana przygotowana wyłącznie do przeglądu w draft PR; bez merge i publikacji.
 
 ## Zakres i obsługa

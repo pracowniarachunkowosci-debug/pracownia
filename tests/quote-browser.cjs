@@ -24,6 +24,7 @@ async function localFile(route) {
   const report = [];
   try {
     for (const width of [390,1440]) {
+      console.log(`Checking ${width}px: live pricing, accessibility and contact handoff`);
       const context = await browser.newContext({viewport:{width,height:1000},isMobile:width===390,hasTouch:width===390});
       await context.addInitScript(()=>{try{localStorage.setItem('cookieConsent','essential');}catch{/* about:blank has no storage */}});
       const requests = [], errors = [], posts = [];
@@ -47,7 +48,11 @@ async function localFile(route) {
       const value=key=>quote.locator(`[data-value="${key}"]`);
       const number=key=>quote.locator(`[name="${key}"]`);
       const select=(key,item)=>quote.locator(`[name="${key}"][value="${item}"]`).check();
-      const numeric=async key=>Number((await value(key).innerText()).replace(/[^\d]/g,''));
+      const numeric=async key=>Number((await value(key).innerText()).replace(/[^\d,]/g,'').replace(',','.'));
+      const countKeys=['domesticDocuments','euDocuments','nonEuDocuments','bankOperations','exchangeDifferences','payrollPersons'];
+      async function fillCounts(changes={}) {
+        for (const key of countKeys) await number(key).fill(String(changes[key]??0));
+      }
       async function start() {
         await page.goto(base+'/ksiegowosc-spolka-z-oo.html#kalkulator-wyceny');
         await quote.locator('[data-interactive]').waitFor({state:'visible'});
@@ -87,14 +92,27 @@ async function localFile(route) {
       assert.equal(await quote.locator('[data-step],[data-progress],[data-next],[data-back]').count(),0);
       assert.equal(await quote.locator('[name="tax"]').count(),2);
       assert.equal(await quote.locator('[name="package"]').count(),3);
-      assert.equal(await quote.locator('input[type="range"]').count(),3);
-      assert.equal(await quote.locator('input[type="number"]').count(),3);
+      assert.equal(await quote.locator('input[type="range"]').count(),6);
+      assert.equal(await quote.locator('input[type="number"]').count(),6);
       assert.equal(await quote.locator('[name="payrollPersons"]').count(),1);
       assert.equal(await quote.locator('select,[name="statements"],[name="accounts"],[name="payroll"],[name="legal"]').count(),0);
       assert.equal(await quote.getByRole('button').count(),1);
       assert.equal(await numeric('total'),900);
       assert.equal(await numeric('annual'),900);
       await inspect('initial');
+      await page.evaluate(()=>{window.quoteLiveSentinel='same document';});
+
+      // The visible scope and engine gate both keep other legal forms out of automatic pricing.
+      const legalResults=await page.evaluate(async()=>{
+        const {calculateQuote}=await import('/assets/js/quote-engine.mjs');
+        return ['zoo','sa','psa','komandytowa','jawna','other'].map(legal=>{
+          const result=calculateQuote({legal,tax:'classic',package:'start',domesticDocuments:500,euDocuments:0,nonEuDocuments:0,bankOperations:1000,exchangeDifferences:0,payrollPersons:0});
+          return {legal,route:result.route,total:result.monthlyTotal};
+        });
+      });
+      assert.deepEqual(legalResults,[{legal:'zoo',route:'standard',total:8420},...['sa','psa','komandytowa','jawna','other'].map(legal=>({legal,route:'consultation',total:null}))]);
+      const otherLegal=page.getByRole('link',{name:'Inna forma prawna lub pytanie o CIT? Porozmawiajmy.'});
+      assert.equal(await otherLegal.getAttribute('href'),'#kontakt');
 
       // Every package and payroll scenario updates directly, without next/submit/blur.
       const payrollCases=[];
@@ -129,16 +147,50 @@ async function localFile(route) {
       assert.equal(await numeric('total'),1400);
       await select('package','start');
 
-      // Bank operations and sales/purchase documents stay independent; no surcharge or conversion.
-      for (const [documents,bankOperations] of [[0,0],[1,2],[120,300],[500,1000],[5001,10001]]) {
-        await number('documents').fill(String(documents));
-        await number('bankOperations').fill(String(bankOperations));
-        assert.equal(await numeric('documents'),documents);
-        assert.equal(await numeric('bankOperations'),bankOperations);
-        assert.equal(await numeric('total'),900);
-        assert.equal(await numeric('annual'),900);
+      const volumeCases=[];
+      for (const [key,count,equivalents] of [['domesticDocuments',21,21],['euDocuments',11,22],['nonEuDocuments',5,25],['bankOperations',41,20.5],['exchangeDifferences',81,20.25]]) {
+        await fillCounts({[key]:count});
+        assert.equal(await numeric(key),count);
+        assert.equal(await numeric('equivalents'),equivalents);
+        assert.equal(await numeric('total'),1300);
+        volumeCases.push({key,count,equivalents,total:1300});
       }
-      for (const key of ['documents','bankOperations','payrollPersons']) {
+      const tiers=[[20,900,1400,2500],[50,1300,1900,2900],[100,1700,2400,3400],[150,2200,2900,3900],[200,2700,3400,4400],[250,3200,3900,4900],[300,3700,4400,5400],[350,4200,4900,5900],[400,4700,5400,6400]];
+      let boundaryChecks=0;
+      await fillCounts();
+      for (const [p,pkg] of ['start','rozwoj','strategia'].entries()) {
+        await select('package',pkg);
+        for (const [i,row] of tiers.entries()) {
+          await number('domesticDocuments').fill(String(row[0]));
+          for (const fraction of [0,0.25,1]) {
+            await number('exchangeDifferences').fill(String(fraction*4));
+            const expected=fraction===0 ? row[p+1] : i<8 ? tiers[i+1][p+1] : row[p+1]+fraction*[6.2,7.2,8.2][p];
+            assert.equal(await numeric('equivalents'),row[0]+fraction);
+            assert.equal(await numeric('total'),expected,`${pkg} ${row[0]+fraction} equivalents`);
+            assert.equal(await numeric('annual'),[900,1400,2500][p]);
+            boundaryChecks++;
+          }
+        }
+        await fillCounts({domesticDocuments:500,bankOperations:1000});
+        assert.equal(await numeric('equivalents'),1000);
+        assert.equal(await numeric('total'),[8420,9720,11320][p]);
+        assert.equal(await value('tier').innerText(),'Powyżej 400');
+        await number('payrollPersons').fill('5');
+        assert.equal(await numeric('total'),[8795,10095,11695][p]);
+        volumeCases.push({package:pkg,domesticDocuments:500,bankOperations:1000,equivalents:1000,people:5,total:[8795,10095,11695][p]});
+        await fillCounts();
+      }
+      await select('package','start');
+      await fillCounts({domesticDocuments:400,bankOperations:1,exchangeDifferences:1});
+      assert.equal(await numeric('equivalents'),400.75);
+      assert.equal(await numeric('total'),4704.65);
+      assert.match(await value('price-calculation').innerText(),/0,75 × 6,2 zł = 4\s?704,65 zł/);
+      await select('tax','estonian');
+      assert.equal(await numeric('total'),5405.4);
+      assert.equal(await quote.locator('[name="package"][value="start"]').isDisabled(),true);
+      await select('tax','classic');
+      await select('package','start');
+      for (const key of countKeys) {
         const range=quote.locator(`[data-range="${key}"]`);
         const max=Number(await range.getAttribute('max'));
         assert.equal(await number(key).getAttribute('max'),null);
@@ -155,7 +207,7 @@ async function localFile(route) {
       }
       await inspect('above-slider-scale');
       // Empty is zero; malformed/incomplete input never silently becomes zero.
-      for (const key of ['documents','bankOperations','payrollPersons']) {
+      for (const key of countKeys) {
         await number(key).fill('');
         assert.equal(await numeric(key),0);
         assert.equal(await quote.locator('[data-handoff]').isEnabled(),true);
@@ -175,12 +227,15 @@ async function localFile(route) {
       }
       await number('payrollPersons').fill('9007199254740991');
       await inspect('invalid');
-      await number('payrollPersons').fill('5');
-      await number('documents').fill('120');
-      await number('bankOperations').fill('300');
+      await fillCounts({domesticDocuments:20,euDocuments:10,nonEuDocuments:5,bankOperations:40,exchangeDifferences:8,payrollPersons:5});
       await select('package','rozwoj');
-      assert.equal(await numeric('total'),1775);
+      assert.equal(await numeric('total'),2775);
       assert.equal(await numeric('annual'),1400);
+      assert.equal(await numeric('equivalents'),87);
+      for (const [key,equation] of Object.entries({domesticDocuments:'20 × 1 = 20',euDocuments:'10 × 2 = 20',nonEuDocuments:'5 × 5 = 25',bankOperations:'40 / 2 = 20',exchangeDifferences:'8 / 4 = 2'})) {
+        assert.equal(await quote.locator(`[data-conversion="${key}"]`).innerText(),equation);
+      }
+      assert.equal(await page.evaluate(()=>window.quoteLiveSentinel),'same document','all changes happened without a reload');
       await inspect('final');
       const section=page.locator('#wycena-spolki');
       await promo.screenshot({path:path.join(output,`${width}-ecommerce-panel.png`),style:'header {visibility:hidden!important}'});
@@ -199,8 +254,13 @@ async function localFile(route) {
       await quote.locator('[data-handoff]').click();
       let messageText=await message.inputValue();
       assert.match(messageText,/Moja wcześniejsza wiadomość/);
-      assert.match(messageText,/Dokumenty księgowe \/ miesiąc: 120/);
-      assert.match(messageText,/Operacje bankowe \/ miesiąc: 300/);
+      assert.match(messageText,/Dokumenty krajowe \/ miesiąc: 20/);
+      assert.match(messageText,/Operacje bankowe \/ miesiąc: 40/);
+      assert.match(messageText,/Różnice kursowe: 8 \/ 4 = 2/);
+      assert.match(messageText,/Łącznie: 87 dokumentów przeliczeniowych/);
+      assert.match(messageText,/Próg: Powyżej 50 do 100/);
+      assert.match(messageText,/Pakiet Rozwój — wycena wolumenu: 2\s?400 zł/);
+      assert.match(messageText,/Orientacyjny koszt miesięczny wolumenu i kadr: 2\s?775 zł/);
       assert.match(messageText,/Kadry i płace \(5 os.\): 375 zł/);
       assert.match(messageText,/Opłata roczna: 1\s?400 zł/);
       assert.doesNotMatch(messageText,/Wyciągi|Rachunki bankowe/);
@@ -254,7 +314,8 @@ async function localFile(route) {
       await page.waitForFunction(()=>document.querySelector('[data-form-status]').dataset.state==='success');
       // The mocked 400 is an expected console network error, not a JS exception.
       assert.deepEqual(errors.filter(x=>!x.includes('400 (Bad Request)')),[]);
-      report.push({width,passed:true,ecommercePanelVisible:true,ecommercePanelLayout:width===390?'stacked-full-width-cta':'copy-left-cta-right',ecommerceLinkCorrect:true,bothCTAsWorking:true,packageHeadingUpdated:true,payrollCases,liveUpdate:true,threeSlidersAndNumericInputs:true,aboveScale:true,emptyMeansZero:true,invalidBlocked:true,estonianStartBlocked:true,keyboard:true,axeViolations:0,editableHandoff:true,consoleErrors:errors.filter(x=>!x.includes('400 (Bad Request)')),mockedPosts:posts.length,externalIntegrationsIsolated:true});
+      report.push({width,passed:true,ecommercePanelVisible:true,ecommercePanelLayout:width===390?'stacked-full-width-cta':'copy-left-cta-right',ecommerceLinkCorrect:true,bothCTAsWorking:true,packageHeadingUpdated:true,payrollCases,volumeCases,boundaryChecks,legalResults,liveUpdate:true,sixSlidersAndNumericInputs:true,aboveScale:true,emptyMeansZero:true,invalidBlocked:true,estonianStartBlocked:true,keyboard:true,axeViolations:0,editableHandoff:true,consoleErrors:errors.filter(x=>!x.includes('400 (Bad Request)')),mockedPosts:posts.length,externalIntegrationsIsolated:true});
+      console.log(`PASS ${width}px: ${boundaryChecks} tier checks, 15 payroll cases, 0 axe violations`);
       await context.close();
     }
     const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});

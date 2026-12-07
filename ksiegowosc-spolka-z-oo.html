@@ -940,7 +940,7 @@
     <section class="sec sec-soft" aria-labelledby="quote-title" id="wycena-spolki">
       <div class="container">
         <div class="quote-intro"><div class="eyebrow">Orientacyjna wycena</div><h2 id="quote-title">Dopasuj księgowość do swojej spółki</h2>
-          <p>Wybierz zakres i sprawdź znane koszty współpracy. Kalkulator dotyczy spółek z o.o. <a href="#kontakt">Inna forma prawna lub pytanie o CIT? Porozmawiajmy.</a></p>
+          <p>Wybierz pakiet, podaj miesięczny wolumen i sprawdź orientacyjny koszt księgowości. Kalkulator dotyczy spółek z o.o. <a href="#kontakt">Inna forma prawna lub pytanie o CIT? Porozmawiajmy.</a></p>
         </div>
         <div class="quote-calculator" id="kalkulator-wyceny" data-quote-calculator>
           <aside class="quote-ecommerce-promo" data-ecommerce-promo aria-labelledby="quote-ecommerce-title">
@@ -953,31 +953,37 @@
           </aside>
           <p data-loading>Kalkulator wymaga obsługi JavaScript. Możesz również <a href="#kontakt">opisać spółkę w formularzu kontaktowym</a>.</p>
           <div data-interactive hidden>
-            <p class="quote-mobile-total" aria-hidden="true"><span>Znane składniki / mies.</span><strong data-mobile-total></strong></p>
+            <p class="quote-mobile-total" aria-hidden="true"><span>Orientacyjnie / mies.</span><strong data-mobile-total></strong></p>
             <div class="quote-layout">
               <form id="quote-form" aria-label="Kalkulator orientacyjnej wyceny księgowości spółki z o.o." novalidate>
                 <fieldset data-enable disabled>
                   <legend class="sr-only">Dopasuj zakres współpracy</legend>
                   <fieldset class="quote-tax"><legend>Sposób opodatkowania</legend><div class="quote-tax-options" data-tax-options></div></fieldset>
-                  <fieldset class="quote-reporting"><legend>Jaki zakres współpracy Cię interesuje? <small>netto / miesiąc</small></legend><div data-packages></div></fieldset>
+                  <fieldset class="quote-reporting"><legend>Jaki zakres współpracy Cię interesuje? <small>ceny od, netto / miesiąc</small></legend><div data-packages></div></fieldset>
                   <p data-tax-note class="quote-tax-note" hidden>Estoński CIT obejmuje minimum Rozwój, bez dodatkowej dopłaty.</p>
+                  <p class="quote-help">Ceny początkowe obejmują do 20 dokumentów przeliczeniowych. Wpisz każdą pozycję tylko w jednej kategorii — wynik obliczymy automatycznie.</p>
                   <div data-sliders></div>
                 </fieldset>
               </form>
               <aside class="quote-result-card" aria-label="Orientacyjna wycena">
                 <div data-result>
-                  <h3>Suma znanych składników</h3>
+                  <h3>Orientacyjny koszt miesięczny</h3>
                   <p class="quote-total"><strong data-value="total"></strong><span>netto / miesiąc</span></p>
                   <dl class="quote-breakdown">
                     <dt>Pakiet</dt><dd data-value="package"></dd>
-                    <dt>Cena podstawowa</dt><dd data-value="base"></dd>
-                    <dt>Dokumenty / mies.</dt><dd data-value="documents"></dd>
-                    <dt>Operacje bankowe / mies.</dt><dd data-value="bankOperations"></dd>
+                    <dt>Zastosowany próg</dt><dd data-value="tier"></dd>
+                    <dt>Pakiet z podanym wolumenem</dt><dd data-value="package-cost"></dd>
                     <dt>Osoby kadrowe</dt><dd data-value="payrollPersons"></dd>
                     <dt>Koszt kadr</dt><dd data-value="payroll"></dd>
                   </dl>
+                  <p class="quote-price-calculation" data-value="price-calculation"></p>
+                  <div class="quote-volume-breakdown">
+                    <h4>Jak liczymy dokumenty?</h4>
+                    <dl class="quote-breakdown quote-conversions" data-conversions></dl>
+                    <p class="quote-equivalents">Łącznie: <strong data-value="equivalents"></strong> dokumentów przeliczeniowych</p>
+                  </div>
                   <p class="quote-volume-note" data-volume-notice></p>
-                  <div class="quote-annual"><h4>Jedna opłata roczna</h4><p><strong data-value="annual"></strong> netto</p><p>Przy założeniu, że pakiet <span data-value="annual-package"></span> pozostanie aktualny w grudniu. Dodatki zmienne nie zwiększają tej opłaty.</p>
+                  <div class="quote-annual"><h4>Osobno: jedna opłata roczna</h4><p><strong data-value="annual"></strong> netto</p><p>Według ceny podstawowej pakietu <span data-value="annual-package"></span> (<span data-value="base"></span>), przy założeniu utrzymania go w grudniu. Bez dopłat za wolumen, kadr i innych dodatków zmiennych; nie jest częścią sumy miesięcznej.</p>
                     <details><summary>Co obejmuje zamknięcie roku?</summary><p>Standardowe zamknięcie ksiąg, przygotowanie sprawozdania finansowego oraz CIT-8 albo CIT-8E. Korekty lat ubiegłych, audyty i niestandardowe czynności wyceniamy osobno.</p></details>
                   </div>
                   <p class="quote-krs">Złożenie SF w KRS jest osobno płatne i wyceniane indywidualnie.</p>
