@@ -95,3 +95,4 @@
   .quote-intro h2 {font-size:28px;}
   .quote-intro p {font-size:14px;}
 }
+.contact-quote-text {white-space:pre-line; overflow-wrap:anywhere;}

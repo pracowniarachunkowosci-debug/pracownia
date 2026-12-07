@@ -1113,6 +1113,14 @@
             <a href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" class="btn btn-primary js-track-calendly" target="_blank" rel="noopener noreferrer">Umów termin online</a>
           </div>
 
+          <div class="form-group" data-contact-quote hidden>
+            <label class="consent"><input type="checkbox" data-include-quote /><span>Dołącz wycenę z kalkulatora do zapytania</span></label>
+            <details>
+              <summary data-quote-caption></summary>
+              <p class="contact-quote-text" data-quote-text></p>
+              <a href="#kalkulator-wyceny">Zmień dane w kalkulatorze</a>
+            </details>
+          </div>
           <form action="https://api.web3forms.com/submit" method="POST" id="leadForm" data-contact-form="spolka">
             <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
             <input type="hidden" name="access_key" value="e4e94134-5946-445a-8f0a-7406585ec73e" />

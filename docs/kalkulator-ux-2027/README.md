@@ -20,7 +20,7 @@ Na desktopie tekst jest po lewej, a przycisk po prawej. Na telefonie przycisk zn
 
 ### Widoczność panelu i oba CTA
 
-`node tests/quote-browser.cjs` — **PASS, 390 i 1440 px** po końcowej korekcie tekstu przycisku. Dodano sprawdzenie widoczności panelu, nagłówka i CTA, położenia nad polami kalkulatora, układu desktop/mobile, pełnej szerokości przycisku mobilnego i jego dostępności z klawiatury. Sprawdzono dokładny `href` oraz rzeczywiste przejście do `ksiegowosc-ecommerce.html#indywidualna-wycena`, także bez JavaScript. CTA kalkulatora nadal przekazuje edytowalne podsumowanie bez automatycznej wysyłki. Pozostałe scenariusze przeglądarkowe przeszły; **0 naruszeń axe, 0 błędów JavaScript i 0 nieoczekiwanych błędów konsoli**.
+`node tests/quote-browser.cjs` — **PASS, 390 i 1440 px** po końcowej korekcie tekstu przycisku. Dodano sprawdzenie widoczności panelu, nagłówka i CTA, położenia nad polami kalkulatora, układu desktop/mobile, pełnej szerokości przycisku mobilnego i jego dostępności z klawiatury. Sprawdzono dokładny `href` oraz rzeczywiste przejście do `ksiegowosc-ecommerce.html#indywidualna-wycena`, także bez JavaScript. CTA kalkulatora dołącza podsumowanie do formularza z edytowalnym polem uwag. Pozostałe scenariusze przeglądarkowe przeszły; **0 naruszeń axe, 0 błędów JavaScript i 0 nieoczekiwanych błędów konsoli**.
 
 Pomiar geometrii testu wykonuje się w jednej klatce, aby przewijanie do kotwicy nie powodowało fałszywego porównania pozycji elementów z różnych chwil.
 
@@ -34,7 +34,7 @@ Korekta obejmuje tylko 4 pliki: `ksiegowosc-spolka-z-oo.html`, `assets/css/quote
 
 - `quote-config.mjs`: centralne ceny, etykiety, minimum Rozwój dla estońskiego CIT, niezatwierdzone stawki, zakresy suwaków i komunikat o indywidualnej wycenie wolumenu.
 - `quote-engine.mjs`: walidacja, obliczenia bez DOM, roczna opłata i tekst podsumowania. `monthlyTotal` pozostaje `null`, ponieważ znana jest tylko część kosztu.
-- `quote-ui.mjs`: natywne radio, range i number; aktualizacja przez `input`/`change`, komunikat dla czytników ekranu, bezpieczne renderowanie tekstu i przekazanie do istniejącego edytowalnego pola wiadomości.
+- `quote-ui.mjs`: natywne radio, range i number; aktualizacja przez `input`/`change`, komunikat dla czytników ekranu, bezpieczne renderowanie tekstu i dołączenie wyceny do zapytania.
 - `quote-calculator.css`: responsywny układ w granacie, bieli i żółci. Style wspólnej ścieżki e-commerce zachowane.
 - `ksiegowosc-spolka-z-oo.html#kalkulator-wyceny`: ten sam URL i punkt wejścia, jeden główny przycisk „Poproś o indywidualną wycenę”.
 
@@ -93,7 +93,7 @@ Podglądy generowane przez test: `1440-calculator.png`, `390-calculator.png`, `3
 
 ## Test przekazania do kontaktu
 
-Podsumowanie przenosi się dopiero po kliknięciu CTA. Wiadomość pozostaje edytowalna. Test potwierdza zachowanie wcześniej wpisanego tekstu, brak duplikatu przy ponownym kliknięciu i zastąpienie niezmienionego podsumowania po zmianie pakietu. Tekst użytkownika nie jest interpretowany jako HTML.
+Po kliknięciu CTA klient widzi wycenę i może dopisać uwagi w polu wiadomości. Kolejne przeliczenia zastępują kwoty w podglądzie. Formularz zachowuje treść uwag i dołącza jedną wycenę, jeśli klient zaznaczył jej dołączenie. Błędne dane kalkulatora usuwają poprzednią wycenę z zapytania.
 
 **0 automatycznych wysyłek.** Dotychczasowy formularz wymaga zgody, wysyła właściwe pola po świadomym zatwierdzeniu i zachowuje treść przy błędzie. Po 3 żądania Web3Forms na szerokość (spółka sukces, e-commerce błąd/sukces) przechwycono i zasymulowano lokalnie. Nie wysłano prawdziwych zgłoszeń i nie zweryfikowano dostarczenia wiadomości przez usługę produkcyjną.
 

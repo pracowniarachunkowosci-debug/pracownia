@@ -46,7 +46,7 @@ Pozostałe reguły zachowane:
 - E-commerce pozostaje w osobnym panelu i dotychczasowej ścieżce indywidualnej wyceny, bez kalkulacji transakcyjnej.
 - Opłata roczna pozostaje **900 / 1400 / 2500 zł**, według podstawowej ceny pakietu obowiązującego w grudniu. UI zakłada zachowanie wybranego pakietu do grudnia; silnik testuje też zmianę pakietu grudniowego. Wolumen miesięczny, kadry i inne zmienne dodatki nie podnoszą tej opłaty. Nie dodajemy jej do miesięcznego wyniku.
 - KRS osobno, indywidualnie. Nadal `null`: przelewy, KRS, dodatkowe rozliczenia zagraniczne, dodatkowe raporty, wdrożenie estońskiego CIT, OSS poza zakresem pakietu i inne usługi. Jeśli silnik otrzyma wybór dodatkowej niezatwierdzonej usługi miesięcznej, `monthlyTotal` pozostaje `null`, a znane kwoty są odrębne od pozycji do wyceny.
-- Podsumowanie trafia wyłącznie po kliknięciu do obecnego edytowalnego pola wiadomości. Nie jest wysyłane automatycznie, nie usuwa wcześniejszej wiadomości i nie duplikuje poprzedniego podsumowania.
+- Po kliknięciu „Poproś o indywidualną wycenę” formularz pokazuje pakiet i kwotę. Klient może rozwinąć szczegóły, odznaczyć wycenę i wpisać własne uwagi. Zmiana pakietu aktualizuje dołączoną wycenę. Przy wysyłce pole `message` łączy uwagi z jedną aktualną wyceną.
 
 ## Architektura i walidacja
 
@@ -71,7 +71,7 @@ Wszystkie dziewięć granic 20, 50, 100, 150, 200, 250, 300, 350, 400 dla trzech
 
 `node tests/quote-browser.cjs` — **PASS**, Chrome przez Playwright, **390 × 1000 i 1440 × 1000 px**.
 
-Na każdej szerokości: 81 sprawdzeń progów (granica, +0,25, +1), 15 scenariuszy kadr, wszystkie kategorie, przykład 87 dokumentów, regresja 1000 dokumentów i cena ponad 400, oba CIT, sześć form prawnych, suwaki z klawiatury, liczby ponad skalą, puste i błędne wartości, aktualizacja bez przeładowania, edytowalne podsumowanie ze wszystkimi przeliczeniami oraz obydwa CTA. Osobno sprawdzono działanie bez JavaScript.
+Na każdej szerokości: 81 sprawdzeń progów (granica, +0,25, +1), 15 scenariuszy kadr, wszystkie kategorie, przykład 87 dokumentów, regresja 1000 dokumentów i cena ponad 400, oba CIT, sześć form prawnych, suwaki z klawiatury, liczby ponad skalą, puste i błędne wartości, aktualizacja bez przeładowania, podgląd przeliczeń i edytowalne uwagi oraz obydwa CTA. Osobno sprawdzono działanie bez JavaScript.
 
 **0 błędów JavaScript, 0 nieoczekiwanych błędów konsoli, 0 automatycznych wysyłek.** Trzy jawnie testowane wysyłki formularzy na szerokość były przechwytywane lokalnie: spółka — sukces, e-commerce — kontrolowany błąd i ponowne powodzenie. Żadne dane testowe nie zostały wysłane do Web3Forms ani innych usług.
 

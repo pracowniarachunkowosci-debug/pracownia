@@ -8,9 +8,12 @@ function init(root) {
   const form = root.querySelector('form');
   const result = root.querySelector('[data-result]');
   const handoff = root.querySelector('[data-handoff]');
+  const contact = document.querySelector('form[data-contact-form="spolka"]');
+  const attachment = document.querySelector('[data-contact-quote]');
+  const includeQuote = attachment.querySelector('[data-include-quote]');
+  const preview = attachment.querySelector('[data-quote-text]');
   const controls = new Map();
   let latest;
-  let previousSummary = '';
   const el = (tag, text, className) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -114,11 +117,16 @@ function init(root) {
     result.hidden = !valid;
     root.querySelector('[data-result-error]').hidden = valid;
     if (!valid) {
+      clearAttachment();
       root.querySelector('[data-mobile-total]').textContent = 'Sprawdź dane';
       root.querySelector('[data-live-status]').textContent = 'Popraw nieprawidłowe wartości, aby zobaczyć wycenę.';
       return;
     }
     const pkg = config.packages[latest.package];
+    if (!attachment.hidden) {
+      attachment.querySelector('[data-quote-caption]').textContent = `Pakiet ${pkg.name} · ${money(latest.knownMonthly)} netto miesięcznie — szczegóły`;
+      preview.textContent = quoteSummary(input, latest);
+    }
     const put = (key, text) => { root.querySelector(`[data-value="${key}"]`).textContent = text; };
     put('package', pkg.name);
     put('base', money(latest.base));
@@ -135,17 +143,24 @@ function init(root) {
     root.querySelector('[data-mobile-total]').textContent = money(latest.knownMonthly) + ' netto';
     root.querySelector('[data-live-status]').textContent = `Pakiet ${pkg.name}. Dokumenty przeliczeniowe: ${countText(latest.volume.total)}. Próg: ${latest.volume.tier.label}. Orientacyjnie ${money(latest.knownMonthly)} netto miesięcznie. Kadry ${money(latest.payrollCost)}. Osobna opłata roczna ${money(latest.annual.amount)} netto przy tym samym pakiecie w grudniu.`;
   }
+  function clearAttachment() {
+    attachment.hidden = true;
+    includeQuote.checked = false;
+    attachment.querySelector('details').open = false;
+    preview.textContent = '';
+  }
+  contact.addEventListener('reset', clearAttachment);
+  contact.addEventListener('formdata', ({formData}) => {
+    if (!includeQuote.checked || attachment.hidden) return;
+    const notes = formData.get('message');
+    formData.set('message', notes ? notes + '\n\n' + preview.textContent : preview.textContent);
+  });
   handoff.addEventListener('click', () => {
+    attachment.hidden = false;
+    includeQuote.checked = true;
     refresh();
     if (handoff.disabled) return;
-    const field = document.querySelector('form[data-contact-form="spolka"] textarea[name="message"]');
-    if (!field) return;
-    const summary = quoteSummary(values(), latest);
-    if (previousSummary && field.value.includes(previousSummary)) field.value = field.value.replace(previousSummary, summary);
-    else field.value = [field.value.trim(), summary].filter(Boolean).join('\n\n');
-    previousSummary = summary;
-    field.dispatchEvent(new Event('input', {bubbles:true}));
-    field.focus({preventScroll:true});
+    contact.elements.message.focus({preventScroll:true});
     document.getElementById('kontakt').scrollIntoView({block:'start',behavior:'instant'});
   });
   form.addEventListener('submit', event => event.preventDefault());

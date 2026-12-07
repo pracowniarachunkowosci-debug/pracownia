@@ -249,10 +249,17 @@ async function localFile(route) {
         assert.ok(sticky.y>=nav.y+nav.height,'live subtotal is below the site navigation');
         await page.screenshot({path:path.join(output,'390-live-viewport.png')});
       }
-      const message=page.locator('form[data-contact-form="spolka"] [name="message"]');
+      const contact=page.locator('form[data-contact-form="spolka"]');
+      const message=contact.locator('[name="message"]');
+      const attachment=page.locator('[data-contact-quote]');
+      const includeQuote=attachment.getByRole('checkbox');
+      const outgoingMessage=()=>contact.evaluate(form=>new FormData(form).get('message'));
       await message.fill('Moja wcześniejsza wiadomość. <img src=x onerror=alert(1)>');
+      assert.equal(await attachment.isVisible(),false);
+      assert.equal(await outgoingMessage(),await message.inputValue());
       await quote.locator('[data-handoff]').click();
-      let messageText=await message.inputValue();
+      assert.equal(await includeQuote.isChecked(),true);
+      let messageText=await outgoingMessage();
       assert.match(messageText,/Moja wcześniejsza wiadomość/);
       assert.match(messageText,/Dokumenty krajowe \/ miesiąc: 20/);
       assert.match(messageText,/Operacje bankowe \/ miesiąc: 40/);
@@ -266,18 +273,28 @@ async function localFile(route) {
       assert.doesNotMatch(messageText,/Wyciągi|Rachunki bankowe/);
       assert.equal(await message.isEditable(),true);
       await quote.locator('[data-handoff]').click();
-      assert.equal(await message.inputValue(),messageText);
-      await message.fill(messageText+'\nMoja dopisana uwaga.');
+      assert.equal(await outgoingMessage(),messageText);
+      const notes='Moja wcześniejsza wiadomość. <img src=x onerror=alert(1)>\n20 faktur dotyczy listopada.';
+      await message.fill(notes);
       await select('package','strategia');
+      assert.match(await outgoingMessage(),/Orientacyjny koszt miesięczny wolumenu i kadr: 3\s?775 zł/);
+      await includeQuote.uncheck();
+      assert.equal(await outgoingMessage(),notes);
       await quote.locator('[data-handoff]').click();
-      messageText=await message.inputValue();
-      assert.match(messageText,/Moja dopisana uwaga/);
+      await number('payrollPersons').fill('-1');
+      assert.equal(await outgoingMessage(),notes,'invalid input drops the previous quote');
+      await number('payrollPersons').fill('5');
+      await quote.locator('[data-handoff]').click();
+      messageText=await outgoingMessage();
+      assert.equal(await message.inputValue(),notes);
+      assert.equal(messageText,notes+'\n\n'+await attachment.locator('[data-quote-text]').textContent());
+      assert.match(messageText,/Orientacyjny koszt miesięczny wolumenu i kadr: 3\s?775 zł/);
+      assert.doesNotMatch(messageText,/2\s?775 zł/);
       assert.match(messageText,/Opłata roczna: 2\s?500 zł/);
       assert.equal((messageText.match(/Orientacyjne podsumowanie zapytania/g)||[]).length,1);
       assert.equal(posts.length,0,'calculator/handoff must never send a form');
       assert.equal(requests.filter(r=>r.method!=='GET').length,0,'no automatic external data submission');
       // Existing contact form uses the original endpoint/fields, intercepted locally.
-      const contact=page.locator('form[data-contact-form="spolka"]');
       await contact.locator('[name="name"]').fill('Test lokalny');
       await contact.locator('[name="company"]').fill('Test Sp. z o.o.');
       await contact.locator('[name="email"]').fill('qa@example.invalid');
@@ -290,6 +307,8 @@ async function localFile(route) {
       assert.equal(posts.length,1);
       assert.equal(posts[0].message,messageText);
       assert.equal(posts[0].inquiry_source,'ksiegowosc-spolka-z-oo');
+      assert.equal(await attachment.isVisible(),false,'successful submit resets the attached quote');
+      assert.equal(await outgoingMessage(),'');
       await ecommerceCTA.click();
       await page.waitForURL('**/ksiegowosc-ecommerce.html#indywidualna-wycena');
       const brief=page.locator('#indywidualna-wycena');
@@ -318,7 +337,7 @@ async function localFile(route) {
       console.log(`PASS ${width}px: ${boundaryChecks} tier checks, 15 payroll cases, 0 axe violations`);
       await context.close();
     }
-    const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+    const noJS=await browser.newContext({javaScriptEnabled:false,hasTouch:true,viewport:{width:390,height:844}});
     await noJS.route('**/*',route=>route.request().url().startsWith(base)?localFile(route):route.fulfill({status:200,body:''}));
     const page=await noJS.newPage();
     await page.goto(base+'/ksiegowosc-spolka-z-oo.html#kalkulator-wyceny');
@@ -327,7 +346,9 @@ async function localFile(route) {
     assert.equal(await page.locator('[data-loading] a').getAttribute('href'),'#kontakt');
     assert.equal(await page.locator('[data-ecommerce-promo]').isVisible(),true,'ecommerce panel also works without JavaScript');
     const noJSEcommerceCTA=page.locator('[data-ecommerce-promo] a');
-    await noJSEcommerceCTA.click();
+    await noJSEcommerceCTA.evaluate(link=>link.scrollIntoView({behavior:'instant',block:'center'}));
+    const linkBox=await noJSEcommerceCTA.boundingBox();
+    await page.touchscreen.tap(linkBox.x+linkBox.width/2,linkBox.y+linkBox.height/2);
     await page.waitForURL('**/ksiegowosc-ecommerce.html#indywidualna-wycena');
     await noJS.close();
     await fs.writeFile(path.join(output,'browser-report.json'),JSON.stringify({report,noJS:true},null,2));
