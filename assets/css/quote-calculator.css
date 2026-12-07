@@ -48,6 +48,13 @@
 .quote-breakdown {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; font-size:13px; line-height:1.5; margin:0 0 18px;}
 .quote-breakdown dt {color:#d7e2ee;}
 .quote-breakdown dd {text-align:right; margin:0; font-weight:700; overflow-wrap:anywhere; max-width:190px;}
+.quote-price-calculation {font-size:12px; line-height:1.6; color:#e1e9f1; margin:-6px 0 18px;}
+.quote-volume-breakdown {border-top:1px solid #415367; padding-top:16px;}
+.quote-volume-breakdown h4 {font-size:14px; color:#fff; margin:0 0 12px;}
+.quote-conversions {grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-bottom:12px;}
+.quote-conversions dd {font-weight:400; max-width:none;}
+.quote-equivalents {font-size:13px; line-height:1.6; margin:0; color:#e1e9f1;}
+.quote-equivalents strong {color:#ffdf60; font-size:17px;}
 .quote-volume-note {padding:12px 14px; border-left:3px solid #ffcc00; background:#1b2f43; font-size:13px; line-height:1.6; margin:16px 0;}
 .quote-annual {border-top:1px solid #415367; padding-top:16px;}
 .quote-annual h4 {font-size:14px; color:#fff; margin:0 0 6px;}
@@ -88,3 +95,4 @@
   .quote-intro h2 {font-size:28px;}
   .quote-intro p {font-size:14px;}
 }
+.contact-quote-text {white-space:pre-line; overflow-wrap:anywhere;}

@@ -1,5 +1,5 @@
 import {quoteConfig as config} from './quote-config.mjs';
-import {calculateQuote, money, packageForTax, parseCount, quoteSummary} from './quote-engine.mjs';
+import {calculateQuote, countText, money, packageForTax, parseCount, quoteSummary} from './quote-engine.mjs';
 
 const root = document.querySelector('[data-quote-calculator]');
 if (root) init(root);
@@ -8,9 +8,12 @@ function init(root) {
   const form = root.querySelector('form');
   const result = root.querySelector('[data-result]');
   const handoff = root.querySelector('[data-handoff]');
+  const contact = document.querySelector('form[data-contact-form="spolka"]');
+  const attachment = document.querySelector('[data-contact-quote]');
+  const includeQuote = attachment.querySelector('[data-include-quote]');
+  const preview = attachment.querySelector('[data-quote-text]');
   const controls = new Map();
   let latest;
-  let previousSummary = '';
   const el = (tag, text, className) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -31,8 +34,16 @@ function init(root) {
     const label = el('label', undefined, 'quote-choice');
     const text = el('span', undefined, 'quote-choice-copy');
     text.append(el('strong', pkg.label), el('small', pkg.name));
-    label.append(radio('package', key, key === config.ui.initialPackage), text, el('span', money(pkg.monthly), 'quote-choice-price'));
+    label.append(radio('package', key, key === config.ui.initialPackage), text, el('span', 'od ' + money(pkg.monthly), 'quote-choice-price'));
     root.querySelector('[data-packages]').append(label);
+  }
+  for (const [key, category] of Object.entries(config.volume.categories)) {
+    const calculation = el('dd');
+    calculation.dataset.conversion = key;
+    const count = el('span'); count.dataset.value = key;
+    const equivalents = el('strong'); equivalents.dataset.equivalents = key;
+    calculation.append(count, ` ${category.operator} ${category.divisorOrFactor} = `, equivalents);
+    root.querySelector('[data-conversions]').append(el('dt', category.label), calculation);
   }
   for (const [key, scale] of Object.entries(config.sliders)) {
     const group = el('div', undefined, 'quote-slider');
@@ -106,33 +117,50 @@ function init(root) {
     result.hidden = !valid;
     root.querySelector('[data-result-error]').hidden = valid;
     if (!valid) {
+      clearAttachment();
       root.querySelector('[data-mobile-total]').textContent = 'Sprawdź dane';
       root.querySelector('[data-live-status]').textContent = 'Popraw nieprawidłowe wartości, aby zobaczyć wycenę.';
       return;
     }
     const pkg = config.packages[latest.package];
+    if (!attachment.hidden) {
+      attachment.querySelector('[data-quote-caption]').textContent = `Pakiet ${pkg.name} · ${money(latest.knownMonthly)} netto miesięcznie — szczegóły`;
+      preview.textContent = quoteSummary(input, latest);
+    }
     const put = (key, text) => { root.querySelector(`[data-value="${key}"]`).textContent = text; };
     put('package', pkg.name);
     put('base', money(latest.base));
+    put('package-cost', money(latest.packageCost));
+    put('tier', latest.volume.tier.label);
+    put('equivalents', countText(latest.volume.total));
+    put('price-calculation', latest.volume.calculation);
     put('total', money(latest.knownMonthly));
-    for (const [key, count] of Object.entries(latest.quantities)) put(key, String(count));
+    for (const [key, count] of Object.entries(latest.quantities)) put(key, countText(count));
+    for (const row of latest.volume.breakdown) root.querySelector(`[data-equivalents="${row.key}"]`).textContent = countText(row.equivalents);
     put('payroll', `${latest.quantities.payrollPersons} × ${money(config.payroll.person)} = ${money(latest.payrollCost)}`);
     put('annual', money(latest.annual.amount));
     put('annual-package', pkg.name);
     root.querySelector('[data-mobile-total]').textContent = money(latest.knownMonthly) + ' netto';
-    root.querySelector('[data-live-status]').textContent = `Pakiet ${pkg.name}. Suma znanych składników ${money(latest.knownMonthly)} netto miesięcznie. Kadry ${money(latest.payrollCost)}. Opłata roczna ${money(latest.annual.amount)} netto przy tym samym pakiecie w grudniu.`;
+    root.querySelector('[data-live-status]').textContent = `Pakiet ${pkg.name}. Dokumenty przeliczeniowe: ${countText(latest.volume.total)}. Próg: ${latest.volume.tier.label}. Orientacyjnie ${money(latest.knownMonthly)} netto miesięcznie. Kadry ${money(latest.payrollCost)}. Osobna opłata roczna ${money(latest.annual.amount)} netto przy tym samym pakiecie w grudniu.`;
   }
+  function clearAttachment() {
+    attachment.hidden = true;
+    includeQuote.checked = false;
+    attachment.querySelector('details').open = false;
+    preview.textContent = '';
+  }
+  contact.addEventListener('reset', clearAttachment);
+  contact.addEventListener('formdata', ({formData}) => {
+    if (!includeQuote.checked || attachment.hidden) return;
+    const notes = formData.get('message');
+    formData.set('message', notes ? notes + '\n\n' + preview.textContent : preview.textContent);
+  });
   handoff.addEventListener('click', () => {
+    attachment.hidden = false;
+    includeQuote.checked = true;
     refresh();
     if (handoff.disabled) return;
-    const field = document.querySelector('form[data-contact-form="spolka"] textarea[name="message"]');
-    if (!field) return;
-    const summary = quoteSummary(values(), latest);
-    if (previousSummary && field.value.includes(previousSummary)) field.value = field.value.replace(previousSummary, summary);
-    else field.value = [field.value.trim(), summary].filter(Boolean).join('\n\n');
-    previousSummary = summary;
-    field.dispatchEvent(new Event('input', {bubbles:true}));
-    field.focus({preventScroll:true});
+    contact.elements.message.focus({preventScroll:true});
     document.getElementById('kontakt').scrollIntoView({block:'start',behavior:'instant'});
   });
   form.addEventListener('submit', event => event.preventDefault());
