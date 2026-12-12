@@ -8,6 +8,7 @@
   let googleLoaded = typeof window.gtag === 'function';
   let current;
   let saveFailed = false;
+  let answeredHere = false;
 
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
@@ -93,12 +94,16 @@
 
   function sync() {
     let choice;
-    try { choice = localStorage.getItem(key); } catch { /* Missing access means no consent. */ }
-    if (saveFailed || (choice !== 'all' && choice !== 'essential')) choice = null;
+    let blocked = saveFailed;
+    try { choice = localStorage.getItem(key); } catch { blocked = true; }
+    // A blocked store may dismiss the banner for this document, never grant tracking.
+    if (blocked) choice = answeredHere ? 'essential' : null;
+    else if (choice !== 'all' && choice !== 'essential') choice = null;
     apply(choice);
   }
 
   function choose(choice) {
+    answeredHere = choice !== null;
     try {
       if (choice === null) localStorage.removeItem(key);
       else localStorage.setItem(key, choice);

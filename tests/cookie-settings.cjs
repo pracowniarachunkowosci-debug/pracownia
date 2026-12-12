@@ -52,5 +52,50 @@ const origin = 'http://127.0.0.1:8766';
       }
       console.log(width, 'consent settings PASS');
     }
+    // Test a touch viewport, including the comparison table and unavailable storage.
+    for (const [file, blocked] of [
+      ['blog/jak-wybrac-biuro-rachunkowe-dla-spolki-z-oo.html', false],
+      ['index.html', true]
+    ]) {
+      const page = await browser.newPage({viewport: {width: 390, height: 844},
+        isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+      page.setDefaultTimeout(5000);
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url());
+        const local = path.resolve('.' + url.pathname);
+        if (url.origin === origin && local.startsWith(process.cwd() + path.sep) &&
+            fs.existsSync(local) && fs.statSync(local).isFile()) return route.fulfill({path: local});
+        return route.fulfill({body: '', contentType: 'application/javascript'});
+      });
+      if (blocked) await page.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', {
+          get() { throw new DOMException('Blocked for test', 'SecurityError'); }
+        });
+      });
+      await page.goto(origin + '/' + file);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 391), file);
+      const banner = page.locator('#cookie-banner');
+      await banner.waitFor({state: 'visible'});
+      if (!blocked) assert.ok(await page.locator('.table-wrap').evaluate(
+        el => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === 'auto'));
+      for (const id of blocked ? ['acceptEssential', 'acceptAll'] : ['acceptEssential']) {
+        await page.locator('#' + id).tap();
+        await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+        await banner.waitFor({state: 'hidden'});
+        const latest = await page.evaluate(() => window.dataLayer.filter(x => x[0] === 'consent').at(-1)[2]);
+        for (const k of ['ad_storage', 'analytics_storage', 'ad_user_data', 'ad_personalization']) {
+          assert.equal(latest[k], 'denied', file + ' ' + k);
+        }
+        if (blocked) {
+          assert.equal(await page.evaluate(() => typeof window.fbq), 'undefined');
+          await page.evaluate(() => window.resetCookieConsent());
+          await banner.waitFor({state: 'visible'});
+        } else {
+          assert.equal(await page.evaluate(() => localStorage.getItem('cookieConsent')), 'essential');
+        }
+      }
+      console.log('390 touch PASS', file);
+      await page.close();
+    }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
