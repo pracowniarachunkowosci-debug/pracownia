@@ -112,6 +112,7 @@
     {"@type":"Question","name":"Co sprawdzić przed zmianą opodatkowania?","acceptedAnswer":{"@type":"Answer","text":"Przede wszystkim plan wypłat i reinwestycji, warunki z art. 28j ustawy o CIT, strukturę właścicielską, zatrudnienie, przychody pasywne, transakcje powiązane oraz gotowość księgowości do bieżącej kontroli."}}
   ]}
   </script>
+  <script defer src="/assets/js/cookie-settings.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Przejdź do treści</a>
@@ -239,7 +240,7 @@
   <script>
     const yearEl=document.getElementById('year');if(yearEl)yearEl.textContent=new Date().getFullYear();
     const burger=document.querySelector('.burger'),menu=document.getElementById('mainMenu');if(burger&&menu){burger.addEventListener('click',()=>{const open=menu.classList.toggle('is-active');burger.classList.toggle('is-active',open);burger.setAttribute('aria-expanded',open?'true':'false');burger.setAttribute('aria-label',open?'Zamknij menu':'Otwórz menu')});menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu.classList.remove('is-active');burger.classList.remove('is-active');burger.setAttribute('aria-expanded','false')}))}
-    const banner=document.getElementById('cookie-banner'),all=document.getElementById('acceptAll'),essential=document.getElementById('acceptEssential'),key='cookieConsent';function consent(granted){if(typeof gtag==='function')gtag('consent','update',{ad_storage:granted?'granted':'denied',analytics_storage:granted?'granted':'denied',ad_user_data:granted?'granted':'denied',ad_personalization:granted?'granted':'denied'})}function hide(){if(banner)banner.style.display='none'}const saved=localStorage.getItem(key);if(!saved){banner.style.display='block'}else{consent(saved==='all');hide()}if(all)all.addEventListener('click',()=>{localStorage.setItem(key,'all');consent(true);hide()});if(essential)essential.addEventListener('click',()=>{localStorage.setItem(key,'essential');consent(false);hide()});document.querySelectorAll('.js-track-calendly').forEach(link=>link.addEventListener('click',()=>{if(typeof gtag==='function')gtag('event','click_calendly',{event_category:'lead',event_label:window.location.pathname})}));
+document.querySelectorAll('.js-track-calendly').forEach(link=>link.addEventListener('click',()=>{if(typeof gtag==='function')gtag('event','click_calendly',{event_category:'lead',event_label:window.location.pathname})}));
   </script>
   <!-- GrowthOS public lead chat -->
   <script async src="https://growthos-mu.vercel.app/lead-chat-ai.js" data-api-base="https://growthos-mu.vercel.app" data-privacy-url="https://pracowniarachunkowosci.pl/polityka-prywatnosci.html" data-bottom="104px"></script>

@@ -374,6 +374,7 @@
     .article-byline-eeat time{font-weight:900}
     .blog-article .article-byline-eeat,.article-content .article-byline-eeat,.article-body .article-byline-eeat,.article.card .article-byline-eeat{color:#475467}
   </style>
+  <script defer src="/assets/js/cookie-settings.js" data-meta data-mailerlite="1873815"></script>
 </head>
 
 <body>
@@ -811,55 +812,6 @@
         if (mq.addEventListener) mq.addEventListener("change", handler); else if (mq.addListener) mq.addListener(handler);
       }
     });
-
-    const consentKey = 'cookieConsent';
-    const banner = document.getElementById('cookie-banner');
-
-    function loadMarketing() {
-      if (typeof gtag === 'function') {
-        gtag('consent','update', {
-          ad_storage:'granted',
-          analytics_storage:'granted',
-          ad_user_data:'granted',
-          ad_personalization:'granted'
-        });
-      }
-      if (!window.__mlLoaded) {
-        const mlScript = document.createElement('script');
-        mlScript.innerHTML = "(function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);},l=d.createElement(e),l.async=1,l.src=u,n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n)})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml'); ml('account', '1873815');";
-        document.head.appendChild(mlScript);
-        window.__mlLoaded = true;
-      }
-      if (!window.fbq) {
-        const fb = document.createElement('script');
-        fb.innerHTML = "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init','2249646038845826'); fbq('track','PageView');";
-        document.head.appendChild(fb);
-      }
-    }
-
-    function showBannerIfNeeded() {
-      const consent = localStorage.getItem(consentKey);
-      if (!consent) {
-        banner.style.display = 'block';
-      } else if (consent === 'all') {
-        loadMarketing();
-      }
-    }
-    document.getElementById('acceptAll')?.addEventListener('click', function() {
-      localStorage.setItem(consentKey, 'all');
-      banner.style.display = 'none';
-      loadMarketing();
-    });
-    document.getElementById('acceptEssential')?.addEventListener('click', function() {
-      localStorage.setItem(consentKey, 'essential');
-      banner.style.display = 'none';
-    });
-    function resetConsent() {
-      localStorage.removeItem(consentKey);
-      location.reload();
-    }
-    window.resetConsent = resetConsent;
-    showBannerIfNeeded();
   </script>
   <!-- GrowthOS public lead chat -->
   <script

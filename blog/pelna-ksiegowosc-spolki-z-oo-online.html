@@ -903,6 +903,7 @@
     ]
   }
   </script>
+  <script defer src="/assets/js/cookie-settings.js"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -1312,43 +1313,6 @@
         if (event.key === 'Escape') setMenuState(false);
       });
     }
-
-    const cookieBanner = document.getElementById('cookie-banner');
-    const acceptAll = document.getElementById('acceptAll');
-    const acceptEssential = document.getElementById('acceptEssential');
-    const consentKey = 'cookieConsent';
-
-    const updateConsent = (granted) => {
-      if (typeof gtag === 'function') {
-        gtag('consent', 'update', {
-          ad_storage: granted ? 'granted' : 'denied',
-          analytics_storage: granted ? 'granted' : 'denied',
-          ad_user_data: granted ? 'granted' : 'denied',
-          ad_personalization: granted ? 'granted' : 'denied'
-        });
-      }
-    };
-
-    if (cookieBanner && !localStorage.getItem(consentKey)) {
-      cookieBanner.classList.add('is-visible');
-    }
-
-    acceptAll?.addEventListener('click', () => {
-      localStorage.setItem(consentKey, 'all');
-      updateConsent(true);
-      cookieBanner?.classList.remove('is-visible');
-    });
-
-    acceptEssential?.addEventListener('click', () => {
-      localStorage.setItem(consentKey, 'essential');
-      updateConsent(false);
-      cookieBanner?.classList.remove('is-visible');
-    });
-
-    if (localStorage.getItem(consentKey) === 'all') {
-      updateConsent(true);
-    }
-
     document.querySelectorAll('.js-track-calendly').forEach(link => {
       link.addEventListener('click', () => {
         if (typeof gtag === 'function') {
