@@ -1,0 +1,24 @@
+#cookie-settings {
+  scroll-margin-top: 7rem;
+  max-width: 62rem;
+  margin: 1.5rem auto;
+  padding: 1rem 1.25rem;
+  background: #f5f7fa;
+  color: #172941;
+  border-radius: 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+#cookie-settings p { margin: 0 0 .5rem; color: inherit; }
+#cookie-settings a { color: inherit; text-decoration: underline; }
+#cookie-settings button {
+  margin: .25rem .25rem .25rem 0;
+  padding: .65rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: .6rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+}
+#cookie-settings button:hover { background: #ffdd74; }
+#cookie-settings button:focus-visible { outline: 3px solid #185695; outline-offset: 2px; }
