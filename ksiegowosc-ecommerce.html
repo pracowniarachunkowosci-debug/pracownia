@@ -282,6 +282,7 @@
   </script>
 <link rel="stylesheet" href="assets/css/contact-form.css">
 <link rel="stylesheet" href="assets/css/quote-calculator.css">
+  <script defer src="/assets/js/cookie-settings.js" data-meta></script>
 </head>
 <body>
   <noscript><iframe title="Google Tag Manager" src="https://www.googletagmanager.com/ns.html?id=GTM-WC88L2GJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -483,13 +484,6 @@
       var params=new URLSearchParams(window.location.search);
       ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'].forEach(function(param){var input=document.querySelector('input[name="'+param+'"]');if(input&&params.get(param))input.value=params.get(param)});
       document.querySelectorAll('.js-track-calendly').forEach(function(link){link.addEventListener('click',function(){if(typeof gtag==='function'){gtag('event','click_calendly',{event_category:'lead',event_label:'landing_ecommerce_calendly'})}if(typeof fbq==='function'){fbq('track','Contact')}})});
-      var key='cookieConsent',banner=document.getElementById('cookie-banner'),all=document.getElementById('acceptAll'),essential=document.getElementById('acceptEssential'),pixelLoaded=false;
-      function consent(granted){if(typeof gtag==='function'){gtag('consent','update',{ad_storage:granted?'granted':'denied',analytics_storage:granted?'granted':'denied',ad_user_data:granted?'granted':'denied',ad_personalization:granted?'granted':'denied'})}}
-      function pixel(){if(pixelLoaded||window.fbq)return;pixelLoaded=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2249646038845826');fbq('track','PageView')}
-      function hide(){if(banner)banner.style.display='none'}function show(){if(banner)banner.style.display='block'}
-      if(all)all.addEventListener('click',function(){try{localStorage.setItem(key,'all')}catch(error){/* Storage may be unavailable. */};consent(true);pixel();hide()});if(essential)essential.addEventListener('click',function(){try{localStorage.setItem(key,'essential')}catch(error){/* Storage may be unavailable. */};consent(false);hide()});
-      var saved=null;try{saved=localStorage.getItem(key)}catch(error){/* Keep default denial. */}if(saved==='all'){consent(true);pixel();hide()}else if(saved==='essential'){consent(false);hide()}else{show()}
-      window.resetCookieConsent=function(){try{localStorage.removeItem(key)}catch(error){/* Storage may be unavailable. */};window.location.reload()};
     });
   </script>
   <script async src="https://growthos-mu.vercel.app/lead-chat-ai.js" data-api-base="https://growthos-mu.vercel.app" data-privacy-url="https://pracowniarachunkowosci.pl/polityka-prywatnosci.html" data-bottom="104px"></script>

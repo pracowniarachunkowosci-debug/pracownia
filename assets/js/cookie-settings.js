@@ -1,54 +1,139 @@
-// On previously untagged pages, load the published container only after opt-in.
+// One owner for both the banner and the optional settings panel on this page.
 (function () {
+  const options = document.currentScript.dataset;
   const panel = document.getElementById('cookie-settings');
-  const status = panel.querySelector('[role="status"]');
-  const existingContainer = typeof window.gtag === 'function';
-  let loaded = existingContainer;
+  const status = panel?.querySelector('[role="status"]');
+  const banner = document.getElementById('cookie-banner');
+  const key = 'cookieConsent';
+  let googleLoaded = typeof window.gtag === 'function';
+  let current;
+  let saveFailed = false;
 
   window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+
   function consent(action, allowed) {
     const value = allowed ? 'granted' : 'denied';
-    function gtag() { window.dataLayer.push(arguments); }
     gtag('consent', action, {
       analytics_storage: value, ad_storage: value,
       ad_user_data: value, ad_personalization: value
     });
   }
 
-  function apply(choice) {
-    const allowed = choice === 'all';
-    consent('update', allowed);
-    if (allowed && !loaded) {
-      loaded = true;
-      window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WC88L2GJ';
-      document.head.appendChild(script);
-    }
-    status.textContent = allowed ? 'Zgoda na analitykę i marketing.' : 'Tylko niezbędne.';
+  function load(src) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = src;
+    document.head.appendChild(script);
   }
 
-  if (!existingContainer) consent('default', false);
-  let choice;
-  try { choice = localStorage.getItem('cookieConsent'); } catch { /* Deny by default. */ }
-  apply(choice);
-  panel.hidden = false;
-  panel.addEventListener('click', function (event) {
-    const value = event.target.dataset.choice;
-    if (value !== 'essential' && value !== 'all') return;
-    apply(value);
-    try {
-      localStorage.setItem('cookieConsent', value);
-      // Older article templates used separate preferences.
-      localStorage.removeItem('cookie-consent');
-      localStorage.removeItem('pr_cookie_consent');
-      localStorage.removeItem('pr_cookie_consent_v1');
-    } catch {
-      status.textContent += ' Nie udało się zapisać ustawienia w przeglądarce.';
+  // Retain the opt-in-only loaders on pages without an existing Google tag.
+  function loadGoogle() {
+    if (googleLoaded) return;
+    googleLoaded = true;
+    if ('gaOnly' in options) {
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', 'G-H210DZ34Y8', {anonymize_ip: true});
+      load('https://www.googletagmanager.com/gtag/js?id=G-H210DZ34Y8');
+    } else {
+      window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+      load('https://www.googletagmanager.com/gtm.js?id=GTM-WC88L2GJ');
     }
+  }
+
+  function updatePixel(allowed) {
+    if (typeof window.fbq === 'function') {
+      window.fbq('consent', allowed ? 'grant' : 'revoke');
+    } else if (allowed && 'meta' in options) {
+      const fbq = window.fbq = window._fbq = function () {
+        if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+        else fbq.queue.push(arguments);
+      };
+      fbq.push = fbq;
+      fbq.loaded = true;
+      fbq.version = '2.0';
+      fbq.queue = [];
+      load('https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '2249646038845826');
+      fbq('track', 'PageView');
+    }
+  }
+
+  function apply(choice) {
+    const allowed = choice === 'all';
+    if (banner) {
+      const show = choice === null;
+      banner.classList.toggle('is-visible', show);
+      banner.style.display = show ? 'block' : 'none';
+    }
+    if (status) {
+      status.textContent = allowed ? 'Zgoda na analitykę i marketing.' : 'Tylko niezbędne.';
+      if (saveFailed) status.textContent += ' Nie udało się zapisać ustawienia w przeglądarce.';
+    }
+
+    // Missing and essential have the same tag state, but different banner visibility.
+    if (current === allowed) return;
+    // Keep the existing default denial and wait_for_update on a first visit.
+    if (current === undefined && choice === null) {
+      current = false;
+      if (typeof window.fbq === 'function') updatePixel(false);
+      return;
+    }
+    current = allowed;
+    consent('update', allowed);
+    if (allowed) loadGoogle();
+    updatePixel(allowed);
+    if (allowed && options.mailerlite && !window.ml) {
+      window.ml = function () { (window.ml.q = window.ml.q || []).push(arguments); };
+      load('https://assets.mailerlite.com/js/universal.js');
+      window.ml('account', options.mailerlite);
+    }
+  }
+
+  function sync() {
+    let choice;
+    try { choice = localStorage.getItem(key); } catch { /* Missing access means no consent. */ }
+    if (saveFailed || (choice !== 'all' && choice !== 'essential')) choice = null;
+    apply(choice);
+  }
+
+  function choose(choice) {
+    try {
+      if (choice === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, choice);
+      saveFailed = false;
+    } catch {
+      saveFailed = true;
+      try { localStorage.removeItem(key); } catch { /* Stay denied in this tab. */ }
+    }
+    sync(); // The writing window receives no storage event.
+    try {
+      for (const old of ['cookie-consent', 'pr_cookie_consent', 'pr_cookie_consent_v1']) {
+        localStorage.removeItem(old);
+      }
+    } catch { /* Legacy keys are never read. */ }
+  }
+
+  if (!googleLoaded) consent('default', false);
+  document.getElementById('acceptAll')?.addEventListener('click', () => choose('all'));
+  document.getElementById('acceptEssential')?.addEventListener('click', () => choose('essential'));
+  window.resetConsent = window.resetCookieConsent = () => choose(null);
+  if (panel) {
+    panel.hidden = false;
+    panel.addEventListener('click', event => {
+      const choice = event.target.dataset.choice;
+      if (choice === 'essential' || choice === 'all') choose(choice);
+    });
+  }
+  window.addEventListener('storage', event => {
+    // Re-read the current value in case several writes were queued while hidden.
+    if (event.key === key || event.key === null) sync();
   });
-  window.addEventListener('storage', function (event) {
-    if (event.key === 'cookieConsent' || event.key === null) apply(event.newValue);
+  window.addEventListener('pageshow', sync);
+  window.addEventListener('focus', sync);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) sync();
   });
+  sync();
 })();

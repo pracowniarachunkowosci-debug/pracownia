@@ -1497,6 +1497,7 @@
 }
   </script>
 
+  <script defer src="/assets/js/cookie-settings.js" data-meta></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -2162,95 +2163,6 @@
           }
         });
       });
-
-      var consentKey = 'cookieConsent';
-      var banner = document.getElementById('cookie-banner');
-      var acceptAll = document.getElementById('acceptAll');
-      var acceptEssential = document.getElementById('acceptEssential');
-      var marketingLoaded = false;
-
-      function updateGoogleConsent(granted) {
-        if (typeof gtag !== 'function') return;
-        gtag('consent', 'update', {
-          ad_storage: granted ? 'granted' : 'denied',
-          analytics_storage: granted ? 'granted' : 'denied',
-          ad_user_data: granted ? 'granted' : 'denied',
-          ad_personalization: granted ? 'granted' : 'denied'
-        });
-      }
-
-      function loadMetaPixel() {
-        if (marketingLoaded || window.fbq) return;
-        marketingLoaded = true;
-        !function(f,b,e,v,n,t,s){
-          if(f.fbq)return;
-          n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;
-          n.push=n;
-          n.loaded=!0;
-          n.version='2.0';
-          n.queue=[];
-          t=b.createElement(e);
-          t.async=!0;
-          t.src=v;
-          s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s);
-        }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '2249646038845826');
-        fbq('track', 'PageView');
-      }
-
-      function hideBanner() {
-        if (banner) banner.classList.remove('is-visible');
-      }
-
-      function showBanner() {
-        if (!banner) return;
-        requestAnimationFrame(function () {
-          banner.classList.add('is-visible');
-        });
-      }
-
-      function applySavedConsent() {
-        var savedConsent;
-        try { savedConsent = localStorage.getItem(consentKey); } catch (error) { /* Ask again if storage is unavailable. */ }
-        if (savedConsent === 'all') {
-          updateGoogleConsent(true);
-          loadMetaPixel();
-          hideBanner();
-          return;
-        }
-        if (savedConsent === 'essential') {
-          updateGoogleConsent(false);
-          hideBanner();
-          return;
-        }
-        showBanner();
-      }
-
-      if (acceptAll) {
-        acceptAll.addEventListener('click', function () {
-          try { localStorage.setItem(consentKey, 'all'); } catch (error) { /* Session-only consent. */ }
-          updateGoogleConsent(true);
-          loadMetaPixel();
-          hideBanner();
-        });
-      }
-
-      if (acceptEssential) {
-        acceptEssential.addEventListener('click', function () {
-          try { localStorage.setItem(consentKey, 'essential'); } catch (error) { /* Session-only consent. */ }
-          updateGoogleConsent(false);
-          hideBanner();
-        });
-      }
-
-      window.resetCookieConsent = function () {
-        try { localStorage.removeItem(consentKey); } catch (error) { /* Already unavailable. */ }
-        window.location.reload();
-      };
-
-      applySavedConsent();
     });
   </script>
   <script src="/assets/js/contact-form.js" defer></script>

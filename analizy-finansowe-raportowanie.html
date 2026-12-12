@@ -364,6 +364,7 @@
   ]
 }
   </script>
+  <script defer src="/assets/js/cookie-settings.js"></script>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC88L2GJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -690,50 +691,6 @@
           if (typeof fbq === 'function') fbq('track', 'Contact');
         });
       });
-
-      var consentKey = 'cookieConsent';
-      var banner = document.getElementById('cookie-banner');
-      var acceptAll = document.getElementById('acceptAll');
-      var acceptEssential = document.getElementById('acceptEssential');
-
-      function updateGoogleConsent(granted) {
-        if (typeof gtag !== 'function') return;
-        gtag('consent', 'update', {
-          ad_storage: granted ? 'granted' : 'denied',
-          analytics_storage: granted ? 'granted' : 'denied',
-          ad_user_data: granted ? 'granted' : 'denied',
-          ad_personalization: granted ? 'granted' : 'denied'
-        });
-      }
-
-      function applySavedConsent() {
-        var saved = localStorage.getItem(consentKey);
-        if (saved === 'all') {
-          updateGoogleConsent(true);
-          if (banner) banner.style.display = 'none';
-        } else if (saved === 'essential') {
-          updateGoogleConsent(false);
-          if (banner) banner.style.display = 'none';
-        }
-      }
-
-      if (acceptAll) {
-        acceptAll.addEventListener('click', function () {
-          localStorage.setItem(consentKey, 'all');
-          updateGoogleConsent(true);
-          if (banner) banner.style.display = 'none';
-        });
-      }
-
-      if (acceptEssential) {
-        acceptEssential.addEventListener('click', function () {
-          localStorage.setItem(consentKey, 'essential');
-          updateGoogleConsent(false);
-          if (banner) banner.style.display = 'none';
-        });
-      }
-
-      applySavedConsent();
     });
   </script>
   <!-- GrowthOS public lead chat -->

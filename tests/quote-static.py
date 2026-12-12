@@ -51,6 +51,15 @@ def broken(file,doc,read):
             if unquote(p.fragment) not in HTML(read(target.relative_to(ROOT).as_posix())).ids: bad.append(link)
     return set(bad)
 
+# Derive expected scripts from the immutable baseline, removing only the old
+# consent block. Keep all other handlers and the whole e-commerce page protected.
+def with_shared_consent(file, html):
+    start = "      var key='cookieConsent'," if file=='ksiegowosc-ecommerce.html' else "\n      var consentKey = 'cookieConsent';"
+    i = html.index(start)
+    j = html.index('\n    });\n  </script>', i)
+    tag = '  <script defer src="/assets/js/cookie-settings.js" data-meta></script>\n'
+    return (html[:i] + html[j+1:]).replace('</head>',tag+'</head>',1)
+
 changed=subprocess.check_output(['git','diff','--name-only',BASE],cwd=ROOT).decode().splitlines()
 # This regression suite targets the live quote and contact surfaces even on a clean checkout.
 html_files=['ksiegowosc-spolka-z-oo.html','ksiegowosc-ecommerce.html','index.html','oferta.html','ksiegowosc-cit-estonski-online.html']
@@ -63,7 +72,10 @@ for file in html_files:
     for tag in ['title','h1']:
         assert re.findall(fr'<{tag}[^>]*>.*?</{tag}>',old,re.S)==re.findall(fr'<{tag}[^>]*>.*?</{tag}>',new,re.S),file+tag
     assert len(after.ids)==len(set(after.ids)),file+' duplicate IDs'
-    assert after.scripts==before.scripts,file+' existing executable scripts changed'
+    expected=with_shared_consent(file,old)
+    if file=='ksiegowosc-ecommerce.html':
+        assert new==expected,'e-commerce changed outside consent'
+    assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
     if file=='index.html':
         expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/favicon.png'))
@@ -97,8 +109,16 @@ for service in ['produkcja','przeglad-ksiag','raport-zarzadu']:
     script,count=re.subn(pattern,'',script,flags=re.M)
     assert count==1,service
 assert script==baseline(contact),'shared contact logic changed'
-for file in ['assets/js/main.js','ksiegowosc-ecommerce.html','assets/js/quote-config.mjs','assets/js/quote-engine.mjs','assets/js/quote-ui.mjs','robots.txt','CNAME']:
+for file in ['assets/js/quote-config.mjs','assets/js/quote-engine.mjs','assets/js/quote-ui.mjs','robots.txt','CNAME']:
     assert (ROOT/file).read_text(encoding='utf-8').replace('\r\n','\n')==baseline(file).replace('\r\n','\n'), file+' changed'
+# Legacy article scripts no longer own consent or emit leads on submit.
+main=baseline('assets/js/main.js').replace('\r\n','\n')
+main=main[:main.index('  // Consent Mode + Meta Pixel')].rstrip()+'\n});\n'
+main=main[:main.index('      // Event lead dla GA4/GTM')]+main[main.index('      var button = leadForm'):]
+assert (ROOT/'assets/js/main.js').read_text(encoding='utf-8')==main, 'article handlers changed'
+finance='assets/js/zewnetrzny-dzial-finansowy.js'
+expected=baseline(finance).split('      var consentKey =')[0].rstrip()+'\n    });\n'
+assert (ROOT/finance).read_text(encoding='utf-8')==expected, 'finance handlers changed'
 for file in ROOT.rglob('*'):
     if '.git' in file.parts or 'docs' in file.parts or file.suffix not in ('.html','.mjs','.js','.txt','.css'): continue
     text=file.read_text(encoding='utf-8')

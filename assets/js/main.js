@@ -94,16 +94,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
-      // Event lead dla GA4/GTM
-      if (typeof gtag === "function") {
-        gtag("event", "generate_lead");
-      }
-
-      // Event lead dla Meta Pixel — tylko jeśli pixel został załadowany po zgodzie
-      if (typeof fbq === "function") {
-        fbq("track", "Lead");
-      }
-
       var button = leadForm.querySelector('button[type="submit"]');
       if (button) {
         button.disabled = true;
@@ -121,94 +111,4 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   }
-
-  // Consent Mode + Meta Pixel
-  var consentKey = "cookieConsent";
-  var legacyConsentKey = "cookie-consent";
-  var banner = document.getElementById("cookie-banner");
-  var acceptAll = document.getElementById("acceptAll") || document.getElementById("accept-all");
-  var acceptEssential = document.getElementById("acceptEssential") || document.getElementById("accept-essential");
-
-  function updateGoogleConsent(granted) {
-    if (typeof gtag === "function") {
-      gtag("consent", "update", {
-        ad_storage: granted ? "granted" : "denied",
-        analytics_storage: granted ? "granted" : "denied",
-        ad_user_data: granted ? "granted" : "denied",
-        ad_personalization: granted ? "granted" : "denied"
-      });
-    }
-  }
-
-  function loadMetaPixel() {
-    if (window.fbq) return;
-
-    !function(f,b,e,v,n,t,s){
-      if(f.fbq)return;
-      n=f.fbq=function(){n.callMethod ? n.callMethod.apply(n,arguments) : n.queue.push(arguments);};
-      if(!f._fbq)f._fbq=n;
-      n.push=n;
-      n.loaded=!0;
-      n.version="2.0";
-      n.queue=[];
-      t=b.createElement(e);
-      t.async=!0;
-      t.src=v;
-      s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s);
-    }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-
-    fbq("init", "2249646038845826");
-    fbq("track", "PageView");
-  }
-
-  function hideBanner() {
-    if (banner) {
-      banner.style.display = "none";
-    }
-  }
-
-  function showBanner() {
-    if (banner) {
-      banner.style.display = "block";
-    }
-  }
-
-  var savedConsent = localStorage.getItem(consentKey) || localStorage.getItem(legacyConsentKey);
-
-  if (!savedConsent) {
-    showBanner();
-  } else if (savedConsent === "all") {
-    updateGoogleConsent(true);
-    loadMetaPixel();
-    hideBanner();
-  } else {
-    updateGoogleConsent(false);
-    hideBanner();
-  }
-
-  if (acceptAll) {
-    acceptAll.addEventListener("click", function () {
-      localStorage.setItem(consentKey, "all");
-      localStorage.setItem(legacyConsentKey, "all");
-      updateGoogleConsent(true);
-      loadMetaPixel();
-      hideBanner();
-    });
-  }
-
-  if (acceptEssential) {
-    acceptEssential.addEventListener("click", function () {
-      localStorage.setItem(consentKey, "essential");
-      localStorage.setItem(legacyConsentKey, "essential");
-      updateGoogleConsent(false);
-      hideBanner();
-    });
-  }
-
-  window.resetConsent = function () {
-    localStorage.removeItem(consentKey);
-    localStorage.removeItem(legacyConsentKey);
-    window.location.reload();
-  };
 });
