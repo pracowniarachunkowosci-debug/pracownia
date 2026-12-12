@@ -54,6 +54,23 @@ def broken(file,doc,read):
 changed=subprocess.check_output(['git','diff','--name-only',BASE],cwd=ROOT).decode().splitlines()
 html_files=[f for f in changed if f.endswith('.html')]
 report=[]
+# These two landing pages deliberately replace an expired offer and a missing URL.
+offer = '/ksiegowosc-spolka-z-oo.html'
+destination = offer + '#kalkulator-wyceny'
+for file in ('promocja-ksiegowosc.html', 'promocja-ksiegowosc-30.html'):
+    text = (ROOT/file).read_text(encoding='utf-8')
+    redirect = HTML(text)
+    assert redirect.canonical == ['https://pracowniarachunkowosci.pl' + offer], file
+    assert redirect.links == redirect.canonical + [destination], file
+    assert f'<meta http-equiv="refresh" content="0;url={destination}">' in text, file
+    assert len(redirect.scripts) == 1 and not redirect.forms and not redirect.schema, file
+    script = redirect.scripts[0][1]
+    assert f"new URL('{destination}', location.origin)" in script and 'location.replace(target.href)' in script, file
+    assert not re.search(r'gtag|googletagmanager|dataLayer|30\s*%', text, re.I), file
+    assert not broken(file, redirect, lambda p: (ROOT/p).read_text(encoding='utf-8')), file
+    report.append({'file':file, 'redirect':destination, 'newBrokenLinks':0})
+    if file in html_files:
+        html_files.remove(file)
 for file in html_files:
     old=baseline(file); new=(ROOT/file).read_text(encoding='utf-8')
     before=HTML(old); after=HTML(new)
