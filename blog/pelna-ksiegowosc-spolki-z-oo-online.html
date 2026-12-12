@@ -47,7 +47,7 @@
   <meta property="og:description" content="Zobacz, co powinna obejmować pełna księgowość spółki z o.o. online i jak wybrać biuro rachunkowe, które wspiera zarząd." />
   <meta property="og:url" content="https://pracowniarachunkowosci.pl/blog/pelna-ksiegowosc-spolki-z-oo-online.html" />
   <meta property="og:site_name" content="Pracownia Rachunkowości" />
-  <meta property="og:image" content="https://pracowniarachunkowosci.pl/assets/og-image.jpg" />
+  <meta property="og:image" content="https://pracowniarachunkowosci.pl/ig-image.jpg" />
   <meta property="article:published_time" content="2026-05-17" />
   <meta property="article:author" content="Łukasz Sołtys" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -844,9 +844,9 @@
     "@type":"BlogPosting",
     "headline":"Pełna księgowość spółki z o.o. online – jak wybrać biuro rachunkowe?",
     "description":"Praktyczny przewodnik dla właścicieli i zarządów spółek z o.o.: co obejmuje pełna księgowość online, na co zwrócić uwagę przy wyborze biura i kiedy sama ewidencja dokumentów to za mało.",
-    "image":"https://pracowniarachunkowosci.pl/assets/og-image.jpg",
+    "image":"https://pracowniarachunkowosci.pl/ig-image.jpg",
     "author":{"@id":"https://pracowniarachunkowosci.pl/#lukasz-soltys"},
-    "publisher":{"@type":"Organization","name":"Pracownia Rachunkowości","logo":{"@type":"ImageObject","url":"https://pracowniarachunkowosci.pl/assets/og-image.jpg"}},
+    "publisher":{"@type":"Organization","name":"Pracownia Rachunkowości","logo":{"@type":"ImageObject","url":"https://pracowniarachunkowosci.pl/ig-image.jpg"}},
     "datePublished":"2026-05-17",
     "dateModified":"2026-05-17",
     "mainEntityOfPage":"https://pracowniarachunkowosci.pl/blog/pelna-ksiegowosc-spolki-z-oo-online.html"
@@ -903,6 +903,7 @@
     ]
   }
   </script>
+  <script defer src="/assets/js/cookie-settings.js"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -1238,7 +1239,7 @@
 
   <div id="cookie-banner" class="cookie" role="dialog" aria-live="polite" aria-label="Informacja o plikach cookies">
     <div class="cookie__inner">
-      <p>Używamy plików cookies do analityki (GA4) i marketingu. Możesz zaakceptować wszystkie zgody albo pozostać przy plikach niezbędnych. Więcej w <a href="../#privacy">Polityce prywatności</a>.</p>
+      <p>Używamy plików cookies do analityki (GA4) i marketingu. Możesz zaakceptować wszystkie zgody albo pozostać przy plikach niezbędnych. Więcej w <a href="/polityka-prywatnosci.html">Polityce prywatności</a>.</p>
       <div class="cookie__actions">
         <button id="acceptAll" class="btn btn--yellow" type="button">Akceptuję wszystkie</button>
         <button id="acceptEssential" class="btn btn--light" type="button">Tylko niezbędne</button>
@@ -1274,7 +1275,7 @@
             <li><a href="tel:+48504853962">+48 504 853 962</a></li>
             <li><a href="https://wa.me/48504853962" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
             <li><a href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" target="_blank" rel="noopener noreferrer" class="js-track-calendly">Umów konsultację</a></li>
-            <li><a href="../#privacy">Polityka prywatności</a></li>
+            <li><a href="/polityka-prywatnosci.html">Polityka prywatności</a></li>
           </ul>
         </div>
       </div>
@@ -1312,43 +1313,6 @@
         if (event.key === 'Escape') setMenuState(false);
       });
     }
-
-    const cookieBanner = document.getElementById('cookie-banner');
-    const acceptAll = document.getElementById('acceptAll');
-    const acceptEssential = document.getElementById('acceptEssential');
-    const consentKey = 'pr_cookie_consent_v1';
-
-    const updateConsent = (granted) => {
-      if (typeof gtag === 'function') {
-        gtag('consent', 'update', {
-          ad_storage: granted ? 'granted' : 'denied',
-          analytics_storage: granted ? 'granted' : 'denied',
-          ad_user_data: granted ? 'granted' : 'denied',
-          ad_personalization: granted ? 'granted' : 'denied'
-        });
-      }
-    };
-
-    if (cookieBanner && !localStorage.getItem(consentKey)) {
-      cookieBanner.classList.add('is-visible');
-    }
-
-    acceptAll?.addEventListener('click', () => {
-      localStorage.setItem(consentKey, 'all');
-      updateConsent(true);
-      cookieBanner?.classList.remove('is-visible');
-    });
-
-    acceptEssential?.addEventListener('click', () => {
-      localStorage.setItem(consentKey, 'essential');
-      updateConsent(false);
-      cookieBanner?.classList.remove('is-visible');
-    });
-
-    if (localStorage.getItem(consentKey) === 'all') {
-      updateConsent(true);
-    }
-
     document.querySelectorAll('.js-track-calendly').forEach(link => {
       link.addEventListener('click', () => {
         if (typeof gtag === 'function') {

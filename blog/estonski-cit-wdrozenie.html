@@ -918,6 +918,7 @@
   ]
 }
   </script>
+  <script defer src="/assets/js/cookie-settings.js" data-meta></script>
 </head>
 
 <body>
@@ -1236,52 +1237,6 @@
 
         setMenuState(false);
       }
-
-      const consentKey = 'cookieConsent';
-      const banner = document.getElementById('cookie-banner');
-
-      function grantAnalytics() {
-        if (typeof gtag === 'function') {
-          gtag('consent','update',{
-            ad_storage:'granted',
-            analytics_storage:'granted',
-            ad_user_data:'granted',
-            ad_personalization:'granted'
-          });
-        }
-      }
-
-      function loadMetaPixel() {
-        if (window.fbq) return;
-        const s = document.createElement('script');
-        s.innerHTML = "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod? n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init','2249646038845826'); fbq('track','PageView');";
-        document.head.appendChild(s);
-      }
-
-      const consent = localStorage.getItem(consentKey);
-      if (!consent && banner) {
-        banner.style.display = 'block';
-      } else if (consent === 'all') {
-        grantAnalytics();
-        loadMetaPixel();
-      }
-
-      document.getElementById('acceptAll')?.addEventListener('click', () => {
-        localStorage.setItem(consentKey, 'all');
-        if (banner) banner.style.display = 'none';
-        grantAnalytics();
-        loadMetaPixel();
-      });
-
-      document.getElementById('acceptEssential')?.addEventListener('click', () => {
-        localStorage.setItem(consentKey, 'essential');
-        if (banner) banner.style.display = 'none';
-      });
-
-      window.resetConsent = function () {
-        localStorage.removeItem(consentKey);
-        location.reload();
-      };
     });
   </script>
   <!-- GrowthOS public lead chat -->
