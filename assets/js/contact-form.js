@@ -41,6 +41,27 @@
         className: 'hp-contact--inquiry',
         note: 'Opisz usługi spółki, sposób rozliczania projektów lub abonamentów, liczbę dokumentów, waluty i zatrudnienie. Napisz, czy potrzebujesz raportów o rentowności oraz kiedy chcesz rozpocząć współpracę. Zakres, cenę i termin potwierdzimy po poznaniu sytuacji firmy.'
       },
+      'produkcja': {
+        label: 'Zapytanie o usługę – Księgowość firmy produkcyjnej',
+        topic: 'Księgowość firmy produkcyjnej',
+        subject: 'Księgowość firmy produkcyjnej - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Opisz rodzaj produkcji, liczbę magazynów i zleceń, sposób rozliczania pracy w toku oraz dostępne eksporty. Podaj skalę dokumentów, operacji bankowych i zatrudnienia.'
+      },
+      'przeglad-ksiag': {
+        label: 'Zapytanie o usługę – Przegląd ksiąg spółki',
+        topic: 'Przegląd ksiąg spółki',
+        subject: 'Przegląd ksiąg spółki - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Co chcesz wyjaśnić i którego miesiąca dotyczy problem? Czy rozważasz zmianę biura? Napisz, czy masz dostęp do zestawienia obrotów i sald oraz rozrachunków. Nie przesyłaj dokumentów ani danych kontrahentów.'
+      },
+      'raport-zarzadu': {
+        label: 'Zapytanie o usługę – Raport dla zarządu',
+        topic: 'Raport dla zarządu',
+        subject: 'Raport dla zarządu - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Jaki przekrój Cię interesuje (np. projekt, oddział lub zlecenie)? Z jakich źródeł możesz przekazać dane? Podaj częstotliwość i oczekiwany termin raportu. Napisz, czy zachowujesz obecną księgowość.'
+      },
       'wycena-spolki': {
         label: 'Wstępna wycena księgowości spółki',
         topic: 'Wycena księgowości spółki',

@@ -11,9 +11,7 @@ const fields = ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personali
 const pages = ['/', '/raporty-zarzadcze-controlling.html', '/doswiadczenie.html',
   '/ksiegowosc-spolka-z-oo.html', '/blog/marza-cash-flow-ecommerce.html',
   '/zewnetrzny-dzial-finansowy.html', '/asystent-ksiegowy-ai.html'];
-if (fs.existsSync(path.join(root, 'przeglad-ksiag-spolki.html'))) {
-  pages.push('/ksiegowosc-firm-produkcyjnych.html', '/przeglad-ksiag-spolki.html');
-}
+pages.push('/ksiegowosc-firm-produkcyjnych.html', '/przeglad-ksiag-spolki.html');
 const privacy = '/polityka-prywatnosci.html#cookie-settings';
 const snapshot = page => page.evaluate(() => {
   const commands = window.dataLayer.filter(x => x[0] === 'consent');

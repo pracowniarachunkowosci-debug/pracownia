@@ -118,7 +118,15 @@ for file in html_files:
                         assert answer in re.sub(r'<script.*?</script>','',new,flags=re.S), (file,'FAQ body mismatch',answer)
     report.append({'file':file,'jsonLd':'valid','seo':'unchanged','integrations':'unchanged','newBrokenLinks':0,'existingBrokenLinks':sorted(current_bad)})
 
-for file in ['assets/js/contact-form.js','assets/js/quote-config.mjs','assets/js/quote-engine.mjs','assets/js/quote-ui.mjs','robots.txt','CNAME']:
+# Only the three fixed email topics may extend the approved form implementation.
+contact='assets/js/contact-form.js'
+script=(ROOT/contact).read_text(encoding='utf-8')
+for service in ['produkcja','przeglad-ksiag','raport-zarzadu']:
+    pattern=rf"^      '{service}': {{\n(?:        (?:label|topic|subject|className|note): '[^'\n]*',?\n){{5}}      }},\n"
+    script,count=re.subn(pattern,'',script,flags=re.M)
+    assert count==1,service
+assert script==baseline(contact),'shared contact logic changed'
+for file in ['assets/js/quote-config.mjs','assets/js/quote-engine.mjs','assets/js/quote-ui.mjs','robots.txt','CNAME']:
     assert (ROOT/file).read_text(encoding='utf-8').replace('\r\n','\n')==baseline(file).replace('\r\n','\n'), file+' changed'
 # Legacy article scripts no longer own consent or emit leads on submit.
 main=baseline('assets/js/main.js').replace('\r\n','\n')
