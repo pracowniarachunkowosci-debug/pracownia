@@ -15,6 +15,27 @@
     });
   }
 
+  // The mobile launcher is 45px tall. Keep it off the homepage buttons and fields
+  // with a small margin. An already open chat panel stays usable.
+  function keepActionsClear() {
+    var chat = document.querySelector('script[data-bottom][src*="lead-chat"]');
+    if (!chat) return;
+    var offset = parseFloat(chat.dataset.bottom);
+    var actions = document.querySelectorAll('.hp-hero__cta, .hp-form-card');
+    var mobile = window.matchMedia('(max-width: 820px)');
+    function update() {
+      var bottom = window.innerHeight - offset;
+      var overlap = mobile.matches && Array.prototype.some.call(actions, function (element) {
+        var box = element.getBoundingClientRect();
+        return box.top < bottom + 8 && box.bottom > bottom - 45 - 8;
+      });
+      document.documentElement.classList.toggle('hp-clear-actions', overlap);
+    }
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, {passive: true});
+  }
+
   function initForm(form, contract) {
     var service = form.dataset.contactForm === 'home' ? new URLSearchParams(window.location.search).get('service') : null;
     var contexts = {
@@ -74,9 +95,16 @@
     // New inquiry contexts change the email topic and instructions only; keep existing analytics sources.
     var source = context && context.source ? context.source : contract.source;
     if (form.elements.inquiry_source) form.elements.inquiry_source.value = source;
+    var note = document.querySelector('.hp-form-note');
+    function applyContext(details) {
+      form.setAttribute('aria-label', details.label);
+      if (form.elements.topic) form.elements.topic.value = details.topic;
+      if (form.elements.subject) form.elements.subject.value = details.subject;
+      if (note) note.textContent = details.note;
+    }
+
     if (context) {
-      form.setAttribute('aria-label', context.label);
-      var note = document.querySelector('.hp-form-note');
+      applyContext(context);
       if (note) note.setAttribute('tabindex', '-1');
       function showContact() {
         // Avoid a long smooth scroll through the homepage; do not interrupt someone already using it.
@@ -88,12 +116,21 @@
       }
       if (document.readyState === 'complete') showContact();
       else window.addEventListener('load', showContact, {once: true});
-      if (form.elements.topic) form.elements.topic.value = context.topic;
-      if (form.elements.subject) form.elements.subject.value = context.subject;
       var contact = document.querySelector('.hp-contact');
       if (contact) contact.classList.add(context.className);
-      if (note) note.textContent = context.note;
+    } else if (form.dataset.contactForm === 'home' && form.elements.topic) {
+      // Preserve a more specific service or a topic already selected by the visitor.
+      var topicChanged = false;
+      form.elements.topic.addEventListener('change', function () { topicChanged = true; });
+      function applyQuoteTopic() {
+        if (window.location.hash === '#wycena-spolki' && !topicChanged) {
+          applyContext(contexts['wycena-spolki']);
+        }
+      }
+      applyQuoteTopic();
+      window.addEventListener('hashchange', applyQuoteTopic);
     }
+    if (form.dataset.contactForm === 'home') keepActionsClear();
     // Without these APIs the unchanged action/method still submit directly to Web3Forms.
     if (!window.fetch || !window.FormData || !window.AbortController) return;
     var button = form.querySelector('button[type="submit"]');
