@@ -92,6 +92,10 @@ for file in html_files:
     expected=with_shared_consent(file,old)
     if file=='ksiegowosc-ecommerce.html':
         assert new==expected,'e-commerce changed outside consent'
+    if file=='index.html':
+        # The homepage pins the matching form and chat scripts across cached visits.
+        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=5fddb5d7"', 1)
+        expected=expected.replace('src="https://growthos-mu.vercel.app/lead-chat-ai.js"', 'src="https://growthos-mu.vercel.app/lead-chat-ai.js?v=417c86ca"', 1)
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
     if file=='index.html':
