@@ -95,6 +95,10 @@ for file in html_files:
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
     if file=='index.html':
+        assert after.links.count('#wycena-spolki') == 1 and 'wycena-spolki' in after.ids
+        assert 'href="#wycena-spolki">Poproś o wycenę księgowości</a>' in new
+        assert 'class="hp-form-card" id="wycena-spolki" tabindex="-1"' in new
+        assert '--growthos-launcher-visibility: hidden' in new
         expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/favicon.png'))
     assert after.schema==expected_schema,file+' JSON-LD changed'
     assert [f for f in after.forms if f['attrs'].get('id')!='quote-form']==[f for f in before.forms if f['attrs'].get('id')!='quote-form'],file+' contact form contract changed'
@@ -118,14 +122,27 @@ for file in html_files:
                         assert answer in re.sub(r'<script.*?</script>','',new,flags=re.S), (file,'FAQ body mismatch',answer)
     report.append({'file':file,'jsonLd':'valid','seo':'unchanged','integrations':'unchanged','newBrokenLinks':0,'existingBrokenLinks':sorted(current_bad)})
 
-# Only the three fixed email topics may extend the approved form implementation.
+# Allow the three extra service contexts, launcher guard and in-page quote routing.
+# Preserve the contracts, sources, delivery and consent-gated measurement verbatim.
 contact='assets/js/contact-form.js'
 script=(ROOT/contact).read_text(encoding='utf-8')
 for service in ['produkcja','przeglad-ksiag','raport-zarzadu']:
     pattern=rf"^      '{service}': {{\n(?:        (?:label|topic|subject|className|note): '[^'\n]*',?\n){{5}}      }},\n"
     script,count=re.subn(pattern,'',script,flags=re.M)
     assert count==1,service
-assert script==baseline(contact),'shared contact logic changed'
+assert "window.location.hash === '#wycena-spolki'" in script
+assert "applyContext(contexts['wycena-spolki'])" in script
+assert "if (form.dataset.contactForm === 'home') keepActionsClear();" in script
+approved=baseline(contact)
+guard=script.index('  // The mobile launcher')
+init=script.index('  function initForm(')
+assert guard < init
+script=script[:guard]+script[init:]
+def protected_form_sections(code):
+    routing=code.index('    if (form.elements.inquiry_source)')
+    end=code.index('    // Without these APIs', routing)
+    return code[:code.index('\n',routing)],code[end:]
+assert protected_form_sections(script)==protected_form_sections(approved),'shared contact logic changed'
 for file in ['assets/js/quote-config.mjs','assets/js/quote-engine.mjs','assets/js/quote-ui.mjs','robots.txt','CNAME']:
     assert (ROOT/file).read_text(encoding='utf-8').replace('\r\n','\n')==baseline(file).replace('\r\n','\n'), file+' changed'
 # Legacy article scripts no longer own consent or emit leads on submit.

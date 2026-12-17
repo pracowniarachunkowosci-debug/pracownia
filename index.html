@@ -68,7 +68,10 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    /* The contact form is far below the fold. Use native, immediate fragment navigation. */
+    @media (prefers-reduced-motion: no-preference) {
+      html:not(:has(#kontakt:target, #wycena-spolki:target)) { scroll-behavior: smooth; }
+    }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -1263,7 +1266,8 @@
     #lead-status:not(:empty) { padding: 16px; background: #F5F7FA; border-left: 4px solid #0D1B2A; color: #111827; }
     #lead-status[data-state="error"] { border-color: #B91C1C; }
     #lead-status:focus-visible, .hp-form-note:focus-visible { outline: 3px solid #946700; outline-offset: 4px; }
-    #kontakt { scroll-margin-top: 84px; }
+    .hp-clear-actions { --growthos-launcher-visibility: hidden; }
+    #kontakt, #wycena-spolki { scroll-margin-top: 84px; }
     @media (max-width: 1100px) { .hp-contact--zdf .hp-form-card, .hp-contact--transfer .hp-form-card, .hp-contact--inquiry .hp-form-card { order: -1; } }
 
     /* Seasonal campaign: January 2027. See docs/styczen-2027/README.md. */
@@ -1542,7 +1546,7 @@
           <p class="hp-lead">Prowadzisz spółkę usługową, firmę IT lub biznes subskrypcyjny? Łączymy pełną księgowość z raportowaniem dopasowanym do Twoich kontraktów, kosztów i należności. Zakres ksiąg, raportów i controllingu ustalamy według potrzeb spółki i dostępnych danych. Pracujemy online w całej Polsce.</p>
 
           <div class="hp-hero__cta">
-            <a class="hp-btn hp-btn--yellow" href="/?service=wycena-spolki#kontakt">Poproś o wycenę księgowości</a>
+            <a class="hp-btn hp-btn--yellow" href="#wycena-spolki">Poproś o wycenę księgowości</a>
             <a class="hp-btn hp-btn--light" href="ksiegowosc-firm-uslugowych.html">Księgowość firm usługowych</a>
           </div>
 
@@ -1975,7 +1979,7 @@
           </div>
         </div>
 
-        <div class="hp-form-card">
+        <div class="hp-form-card" id="wycena-spolki" tabindex="-1">
           <div class="hp-form-note"><strong>Poproś o wycenę przez formularz.</strong> Opisz model działalności, liczbę dokumentów, zespół i potrzebne raporty. Na tej podstawie doprecyzujemy zakres i przygotujemy propozycję współpracy. Nie musisz wcześniej rezerwować rozmowy.</div>
 
           <form action="https://api.web3forms.com/submit" method="POST" id="leadForm" data-contact-form="home">
