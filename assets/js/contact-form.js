@@ -15,27 +15,6 @@
     });
   }
 
-  // The mobile launcher is 45px tall. Keep it off the homepage buttons and fields
-  // with a small margin. An already open chat panel stays usable.
-  function keepActionsClear() {
-    var chat = document.querySelector('script[data-bottom][src*="lead-chat"]');
-    if (!chat) return;
-    var offset = parseFloat(chat.dataset.bottom);
-    var actions = document.querySelectorAll('.hp-hero__cta, .hp-form-card');
-    var mobile = window.matchMedia('(max-width: 820px)');
-    function update() {
-      var bottom = window.innerHeight - offset;
-      var overlap = mobile.matches && Array.prototype.some.call(actions, function (element) {
-        var box = element.getBoundingClientRect();
-        return box.top < bottom + 8 && box.bottom > bottom - 45 - 8;
-      });
-      document.documentElement.classList.toggle('hp-clear-actions', overlap);
-    }
-    update();
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, {passive: true});
-  }
-
   function initForm(form, contract) {
     var service = form.dataset.contactForm === 'home' ? new URLSearchParams(window.location.search).get('service') : null;
     var contexts = {
@@ -83,6 +62,34 @@
         className: 'hp-contact--inquiry',
         note: 'Jaki przekrój Cię interesuje (np. projekt, oddział lub zlecenie)? Z jakich źródeł możesz przekazać dane? Podaj częstotliwość i oczekiwany termin raportu. Napisz, czy zachowujesz obecną księgowość.'
       },
+      'analiza-finansowa': {
+        label: 'Zapytanie o usługę – Jednorazowa analiza finansowa',
+        topic: 'Jednorazowa analiza finansowa',
+        subject: 'Jednorazowa analiza finansowa - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Którą decyzję chcesz podjąć? Podaj okres i wybierz, co porównać — projekty, produkty lub grupy klientów.'
+      },
+      'plynnosc-finansowa': {
+        label: 'Zapytanie o usługę – Prognoza płynności finansowej',
+        topic: 'Prognoza płynności finansowej',
+        subject: 'Prognoza płynności finansowej - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Kiedy spodziewasz się spiętrzenia płatności? Opisz największe grupy wpływów i wydatków bez przesyłania wyciągów.'
+      },
+      'partner-finansowy': {
+        label: 'Zapytanie o usługę – Partner finansowy dla zarządu',
+        topic: 'Partner finansowy dla zarządu',
+        subject: 'Partner finansowy dla zarządu - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Jakie warianty rozważa zarząd? Napisz, czy masz budżet i jak często chcesz omawiać odchylenia od planu.'
+      },
+      'automatyzacja-finansow': {
+        label: 'Zapytanie o usługę – Automatyzacja finansów i księgowości',
+        topic: 'Automatyzacja finansów i księgowości',
+        subject: 'Automatyzacja finansów i księgowości - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        note: 'Opisz ręczne uzgodnienie, liczbę pozycji i typowe wyjątki. Podaj rodzaje dostępnych eksportów bez załączania plików.'
+      },
       'wycena-spolki': {
         label: 'Wstępna wycena księgowości spółki',
         topic: 'Wycena księgowości spółki',
@@ -103,13 +110,31 @@
       if (note) note.textContent = details.note;
     }
 
+    if (form.dataset.contactForm === 'home' && form.elements.topic) {
+      var initialNote = note && note.textContent;
+      var initialSubject = form.elements.subject.value;
+      var topicChanged = false;
+      form.elements.topic.addEventListener('change', function () {
+        topicChanged = true;
+        var chosen = Object.values(contexts).find(function (item) {
+          return item.topic === form.elements.topic.value;
+        });
+        if (chosen) applyContext(chosen);
+        else {
+          form.removeAttribute('aria-label');
+          form.elements.subject.value = initialSubject;
+          if (note) note.textContent = initialNote;
+        }
+      });
+    }
+
     if (context) {
       applyContext(context);
       if (note) note.setAttribute('tabindex', '-1');
       function showContact() {
         // Avoid a long smooth scroll through the homepage; do not interrupt someone already using it.
         if (!note || window.location.hash !== '#kontakt' || document.activeElement !== document.body) return;
-        var contactSection = document.getElementById('kontakt');
+        var contactSection = document.getElementById('wycena-spolki');
         if (!contactSection) return;
         contactSection.scrollIntoView({behavior: 'instant', block: 'start'});
         note.focus({preventScroll: true});
@@ -120,8 +145,6 @@
       if (contact) contact.classList.add(context.className);
     } else if (form.dataset.contactForm === 'home' && form.elements.topic) {
       // Preserve a more specific service or a topic already selected by the visitor.
-      var topicChanged = false;
-      form.elements.topic.addEventListener('change', function () { topicChanged = true; });
       function applyQuoteTopic() {
         if (window.location.hash === '#wycena-spolki' && !topicChanged) {
           applyContext(contexts['wycena-spolki']);
@@ -130,7 +153,6 @@
       applyQuoteTopic();
       window.addEventListener('hashchange', applyQuoteTopic);
     }
-    if (form.dataset.contactForm === 'home') keepActionsClear();
     // Without these APIs the unchanged action/method still submit directly to Web3Forms.
     if (!window.fetch || !window.FormData || !window.AbortController) return;
     var button = form.querySelector('button[type="submit"]');

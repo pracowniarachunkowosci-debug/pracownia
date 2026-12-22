@@ -94,15 +94,18 @@ for file in html_files:
         assert new==expected,'e-commerce changed outside consent'
     if file=='index.html':
         # The homepage pins the matching form and chat scripts across cached visits.
-        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=5fddb5d7"', 1)
+        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=8222f64f"', 1)
         expected=expected.replace('src="https://growthos-mu.vercel.app/lead-chat-ai.js"', 'src="https://growthos-mu.vercel.app/lead-chat-ai.js?v=417c86ca"', 1)
+    if file in ('index.html','oferta.html'):
+        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=48140843"></script>\n</head>',1)
+        expected=expected.replace('lead-chat-ai.js"', 'lead-chat-ai.js?v=417c86ca"',1)
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
     if file=='index.html':
         assert after.links.count('#wycena-spolki') == 1 and 'wycena-spolki' in after.ids
         assert 'href="#wycena-spolki">Poproś o wycenę księgowości</a>' in new
         assert 'class="hp-form-card" id="wycena-spolki" tabindex="-1"' in new
-        assert '--growthos-launcher-visibility: hidden' in new
+        assert '--growthos-launcher-visibility: hidden' in (ROOT/'assets/css/finance.css').read_text(encoding='utf-8')
         expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/favicon.png'))
     assert after.schema==expected_schema,file+' JSON-LD changed'
     assert [f for f in after.forms if f['attrs'].get('id')!='quote-form']==[f for f in before.forms if f['attrs'].get('id')!='quote-form'],file+' contact form contract changed'
@@ -126,22 +129,22 @@ for file in html_files:
                         assert answer in re.sub(r'<script.*?</script>','',new,flags=re.S), (file,'FAQ body mismatch',answer)
     report.append({'file':file,'jsonLd':'valid','seo':'unchanged','integrations':'unchanged','newBrokenLinks':0,'existingBrokenLinks':sorted(current_bad)})
 
-# Allow the three extra service contexts, launcher guard and in-page quote routing.
+# Allow explicit service contexts, the shared launcher guard and in-page quote routing.
 # Preserve the contracts, sources, delivery and consent-gated measurement verbatim.
 contact='assets/js/contact-form.js'
 script=(ROOT/contact).read_text(encoding='utf-8')
-for service in ['produkcja','przeglad-ksiag','raport-zarzadu']:
+for service in ['produkcja','przeglad-ksiag','raport-zarzadu',
+                'analiza-finansowa','plynnosc-finansowa','partner-finansowy','automatyzacja-finansow']:
     pattern=rf"^      '{service}': {{\n(?:        (?:label|topic|subject|className|note): '[^'\n]*',?\n){{5}}      }},\n"
     script,count=re.subn(pattern,'',script,flags=re.M)
     assert count==1,service
 assert "window.location.hash === '#wycena-spolki'" in script
 assert "applyContext(contexts['wycena-spolki'])" in script
-assert "if (form.dataset.contactForm === 'home') keepActionsClear();" in script
+guard=(ROOT/'assets/js/finance.js').read_text(encoding='utf-8')
+assert "classList.toggle('hp-clear-actions', overlap)" in guard
+assert "bottom - 45 - 8" in guard and '.hp-form-card' in guard
+assert "form.elements.topic.addEventListener('change'" in script
 approved=baseline(contact)
-guard=script.index('  // The mobile launcher')
-init=script.index('  function initForm(')
-assert guard < init
-script=script[:guard]+script[init:]
 def protected_form_sections(code):
     routing=code.index('    if (form.elements.inquiry_source)')
     end=code.index('    // Without these APIs', routing)
@@ -182,3 +185,77 @@ old_promo=re.search(r'<aside class="quote-ecommerce-promo".*?</aside>',baseline(
 assert old_promo in html,'ecommerce promo changed'
 assert re.findall(r'\.quote-ecommerce[^{}]*\{[^}]*\}',baseline(css_file))==re.findall(r'\.quote-ecommerce[^{}]*\{[^}]*\}',(ROOT/css_file).read_text(encoding='utf-8')),'ecommerce promo styles changed'
 print(json.dumps({'baseline':BASE,'files':report,'protectedFiles':'unchanged','internalRates':'absent'},ensure_ascii=False,indent=2))
+
+# Finance landings and service routes. Keep all existing constraints above.
+from xml.etree import ElementTree
+finance_pages=['zarzadzanie-plynnoscia-finansowa','partner-finansowy-dla-firm',
+               'automatyzacja-finansow-i-ksiegowosci','analizy-finansowe-raportowanie',
+               'raporty-zarzadcze-controlling','zewnetrzny-dzial-finansowy']
+finance_keys=['plynnosc-finansowa','partner-finansowy','automatyzacja-finansow',
+              'analiza-finansowa','raport-zarzadu','zewnetrzny-dzial-finansowy']
+sitemap=[node.text for node in ElementTree.parse(ROOT/'sitemap.xml').iterfind('.//{*}loc')]
+def local(file): return (ROOT/file).read_text(encoding='utf-8')
+def table_values(doc):
+    return [[re.sub('<[^>]+>','',v) for v in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>',row)]
+            for row in re.findall(r'<tr>(.*?)</tr>',doc,re.S)][1:]
+titles=set()
+for i,slug in enumerate(finance_pages+['doswiadczenie','index','oferta']):
+    file=slug+'.html'
+    text=local(file)
+    doc=HTML(text)
+    assert len(set(doc.ids))==len(doc.ids),file
+    assert len(re.findall(r'<h1\b',text))==1,file
+    assert '/assets/js/finance.js?v=48140843' in doc.links
+    assert '/assets/css/finance.css?v=6b7f6f63' in doc.links
+    if 'lead-chat-ai.js' in text:
+        assert 'lead-chat-ai.js?v=417c86ca' in text and 'data-bottom="104px"' in text
+    missing=broken(file,doc,local)
+    assert not missing,(file,missing)
+    if i < len(finance_keys):
+        assert '/?service='+finance_keys[i]+'#kontakt' in doc.links
+    if i<3:
+        url='https://pracowniarachunkowosci.pl/'+file
+        assert doc.canonical==[url] and sitemap.count(url)==1 and url in local('llms.txt')
+        assert 'noindex' not in text and 'Dane demonstracyjne' in text
+        for parent in ['oferta','zewnetrzny-dzial-finansowy','doswiadczenie']:
+            assert '/'+file in HTML(local(parent+'.html')).links or '/'+file+'#przyklad' in HTML(local(parent+'.html')).links
+        title=re.search('<title>(.*?)</title>',text)[1]
+        assert title not in titles
+        titles.add(title)
+        service,crumbs,faq=doc.schema[0]['@graph']
+        assert service['url']==crumbs['itemListElement'][-1]['item']==url
+        assert service['description']==next(a['content'] for a in doc.seo if a['name']=='description')
+        for key,val in [('url',url),('title',title),('description',service['description'])]:
+            assert f'property="og:{key}" content="{val}"' in text
+        assert 3<=len(faq['mainEntity'])<=5
+        for q in faq['mainEntity']:
+            assert '<summary>'+q['name']+'</summary><p>'+q['acceptedAnswer']['text']+'</p>' in text
+    if i==0:
+        scenarios=[]
+        for t in re.findall(r'<table class="fin-table">.*?</table>',text,re.S):
+            rows=[[int(v.replace('−','-').replace(' ','')) for v in row] for row in table_values(t)]
+            assert len(rows)==13
+            for j,(week,start,inflow,outflow,end) in enumerate(rows):
+                assert week==j+1 and end==start+inflow-outflow
+                if j: assert start==rows[j-1][-1]
+            scenarios.append(rows)
+        plan,delay=scenarios
+        assert plan[3]==[4,85000,120000,185000,20000] and delay[3]==[4,85000,80000,185000,-20000]
+        for j,(a,b) in enumerate(zip(plan,delay)):
+            assert b[2]-a[2]=={3:-40000,5:40000}.get(j,0) and a[3]==b[3]
+        assert plan[5][-1]==delay[5][-1] and plan[-1][-1]==delay[-1][-1]
+        print('13 weeks PASS, closing balances', plan[-1][-1],delay[-1][-1])
+    if i==1:
+        from decimal import Decimal
+        rows=table_values(text)
+        for col in (1,2):
+            income,cost,margin=[Decimal(row[col].replace(',','.')) for row in rows[:3]]
+            assert income-cost==margin and 100*margin/income==Decimal(rows[3][col].strip('%'))
+        assert rows[3][1:]==['25%','17%','−8 pkt proc.']
+    if i==2:
+        matched,*exceptions=[int(r[1].replace(' ','')) for r in table_values(text)]
+        assert matched==1160 and len(exceptions)==2 and sum(exceptions)==40 and matched+sum(exceptions)==1200
+for anchor in ('przykladowy-raport','demo'):
+    assert anchor in HTML(local(finance_pages[4]+'.html')).ids
+assert local(finance_pages[4]+'.html').count('https://pracowniarachunkowosci-debug.github.io/Accounting-Office-Automation/demo.html')>=2
+print('9 pages, internal links, metadata, anchors and calculations PASS')
