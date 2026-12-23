@@ -143,3 +143,16 @@
   }
   #mainMenu a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px; }
 }
+
+/* Links from guides to the corresponding service. */
+.offer-jumps { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+.offer-jumps a, main a.offer-link {
+  display:inline-flex; align-items:center; min-height:44px; padding:10px 15px;
+  font-size:16px; font-weight:750; line-height:1.4; border-radius:12px;
+  background:#ffce14; color:#102337; text-decoration:none;
+}
+.offer-jumps a:hover, main a.offer-link:hover { text-decoration:underline; }
+.offer-jumps a:focus-visible, main a.offer-link:focus-visible { outline:3px solid #2079bf; outline-offset:3px; }
+.hero .offer-alternatives { margin:14px 0; font-size:16px; line-height:1.55; color:#eef3fa; }
+.hero .offer-alternatives a { color:white; text-decoration:underline; text-underline-offset:3px; }
+:is(#dokumenty,#dane-do-rozmowy,#w-skrocie,#obsluga-miesieczna,h2#proces) { scroll-margin-top:94px; }

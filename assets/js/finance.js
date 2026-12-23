@@ -22,7 +22,7 @@
   // Propagate only fields already accepted by the homepage, while consent lasts.
   const keys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'];
   const params = new URLSearchParams(location.search);
-  if (keys.some(key => params.has(key))) {
+  if (!document.currentScript.hasAttribute('data-actions-only') && keys.some(key => params.has(key))) {
     const links = new Map();
     document.querySelectorAll('main a[href], header a[href]').forEach(link => {
       const raw = link.getAttribute('href');
@@ -58,6 +58,9 @@
     '#raporty p, #raporty h2, #raporty h3, #zewnetrzny-dzial-finansowy p, #porownanie .head, ' +
     '.hp-contact-card h3, .hp-contact-card p, #proces .head, #proces .fin-steps li, .hero-card li, .hero-card h2, ' +
     '#zewnetrzny-dzial-finansowy h2, #raporty .eyebrow, .hero .eyebrow, .hero .badge, .fin-decision, ' +
+    'main h1, main h2, main h3, .quick-card li, #dane-do-rozmowy + p, #dane-do-rozmowy + p + ul li, ' +
+    '#wdrozenie > p, #interpretacja p, #interpretacja li, .article-byline-eeat, .article-kicker, ' +
+    '.offer-alternatives, .article-hero .lead, #obsluga-miesieczna, .offer-jumps, ' +
     '.fin-options, .fin-block p, .hp-contact__intro, .hp-hero__cta, .hp-form-card, .fin-table, .fin-figure, .pr-sample__panel, footer a, #cookie-banner button'
   );
   function updateLauncher() {

@@ -114,6 +114,15 @@
         placeholder: 'Np. Ręcznie łączymy wypłaty operatora z zamówieniami. Najwięcej czasu zajmują zwroty.',
         note: 'Opisz kroki, liczbę pozycji i typowe rozbieżności. Wystarczą nazwy rodzajów eksportów, bez plików.'
       },
+      'estonski-cit': {
+        label: 'Wycena księgowości na estońskim CIT',
+        topic: 'Estoński CIT',
+        subject: 'Estoński CIT - nowe zapytanie',
+        heading: 'Wyceń księgowość na estońskim CIT',
+        intro: 'Ustalmy, czy spółka potrzebuje bieżącej obsługi, czy dopiero planuje przejście.',
+        placeholder: 'Np. Jesteśmy już na estońskim CIT. Chcemy co miesiąc uzgadniać wypłaty dla wspólników.',
+        note: 'Opisz skalę działalności, planowany termin i rodzaje rozliczeń ze wspólnikami. Pomiń dane osobowe i dokumenty.'
+      },
       'wycena-spolki': {
         label: 'Wstępna wycena księgowości spółki',
         topic: 'Wycena księgowości spółki',
@@ -149,7 +158,7 @@
         if (home) documents.parentElement.parentElement.classList.toggle('hp-topic-only', financial);
       }
       if (!home) return;
-      var content = financial ? details : defaults;
+      var content = details && details.heading ? details : defaults;
       heading.textContent = content.heading;
       intro.textContent = content.intro;
       form.elements.message.placeholder = content.placeholder;
