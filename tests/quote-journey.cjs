@@ -25,8 +25,9 @@ async function run(browser,w,h){
   const message=()=>form.evaluate(f=>new FormData(f).get('message'));
   const checkChat=async selector=>{
     const covered=await p.locator(selector).evaluate(async el=>{
-      const chat=document.querySelector('#mock-chat').shadowRoot.querySelector('#launcher');
-      const target=innerHeight-parseFloat(getComputedStyle(chat).bottom)-22;
+      const chat=document.querySelector('#growthos-lead-chat-ai').shadowRoot.querySelector('#launcher');
+      const rect=chat.getBoundingClientRect();
+      const target=rect.top+rect.height/2;
       const r=el.getBoundingClientRect();
       scrollBy({top:r.top+r.height/2-target,behavior:'instant'});
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));

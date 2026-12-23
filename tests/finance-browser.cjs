@@ -92,10 +92,21 @@ async function layout(browser, width, height) {
           await main.evaluate(el => { el.style.paddingTop = '900px'; });
         }
         await showAt(page,cta,y);
-        const box = await cta.boundingBox();
+        let box = await cta.boundingBox();
         if (y === height-142) {
           const bubble=await launcher.boundingBox() || await launcher.evaluate(el=>el.getBoundingClientRect().toJSON());
           assert.ok(box.y < bubble.y+bubble.height && box.y+box.height > bubble.y,JSON.stringify([slug,width,box,bubble]));
+          // On tablets a left-aligned CTA may legitimately miss the right launcher.
+          // Exercise a real two-axis collision after testing its natural position.
+          if (box.x+box.width<=bubble.x || box.x>=bubble.x+bubble.width) {
+            await cta.evaluate((el,x)=>{el.style.transition='none'; el.style.translate=x+'px 0';},
+              bubble.x+40-box.x-box.width);
+            await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+            await settle(page);
+            box=await cta.boundingBox();
+          }
+          assert.ok(box.x<bubble.x+bubble.width && box.x+box.width>bubble.x,slug+' horizontal collision');
+          await launcher.waitFor({state:'hidden',timeout:1200});
           assert.equal(await launcher.isVisible(),false,slug+' launcher covers button');
         }
         for (const fraction of [.09,.5,.91]) {
@@ -115,6 +126,7 @@ async function layout(browser, width, height) {
         await launcher.tap();
         await showAt(page,cta,height-142);
         await page.getByRole('button',{name:'Zamknij czat'}).tap();
+        await settle(page);
         assert.equal(await launcher.isVisible(),false);
         assert.equal(await page.getByRole('dialog',{name:'Czat lokalny'}).isVisible(),false);
       }
