@@ -1,6 +1,7 @@
 // Local files and stubbed requests only. Optional offline tag fixtures stay outside this repository.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const adsRequest = require('./ads-request.cjs');
 const path = require('node:path');
 const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '..');
@@ -54,7 +55,7 @@ const cases = [
             if (new URLSearchParams(url.search + '&' + line).get('en') === 'generate_lead') events.push('GA4');
           }
         }
-        if (url.pathname.includes('/pagead/conversion/') && url.searchParams.get('en') === 'conversion') events.push('Ads');
+        if (['conversion','1p-conversion'].includes(adsRequest(url))) events.push('Ads');
         return route.fulfill({body: '', contentType: 'application/javascript'});
       });
       const leads = () => page.evaluate(() => (window.dataLayer || []).filter(x => x.event === 'web3forms_success'));

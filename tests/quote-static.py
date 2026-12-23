@@ -90,14 +90,28 @@ for file in html_files:
         assert re.findall(fr'<{tag}[^>]*>.*?</{tag}>',old,re.S)==re.findall(fr'<{tag}[^>]*>.*?</{tag}>',new,re.S),file+tag
     assert len(after.ids)==len(set(after.ids)),file+' duplicate IDs'
     expected=with_shared_consent(file,old)
+    if file in ('ksiegowosc-ecommerce.html','ksiegowosc-spolka-z-oo.html'):
+        expected=expected.replace('src="assets/js/contact-form.js"', 'src="assets/js/contact-form.js?v=50565d7d"', 1)
     if file=='ksiegowosc-ecommerce.html':
         assert new==expected,'e-commerce changed outside consent'
     if file=='index.html':
+        # The seven URL parameters are now read only on submission.
+        snippet = """      var params = new URLSearchParams(window.location.search);
+      ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'].forEach(function (param) {
+        var input = document.querySelector('input[name="' + param + '"]');
+        if (input && params.get(param)) input.value = params.get(param);
+      });
+
+"""
+        assert expected.count(snippet)==1
+        expected=expected.replace(snippet,'')
+        for field in ('utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'):
+            expected=expected.replace(f'name="{field}" />',f'name="{field}" disabled />')
         # The homepage pins the matching form and chat scripts across cached visits.
-        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=8222f64f"', 1)
+        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=50565d7d"', 1)
         expected=expected.replace('src="https://growthos-mu.vercel.app/lead-chat-ai.js"', 'src="https://growthos-mu.vercel.app/lead-chat-ai.js?v=417c86ca"', 1)
     if file in ('index.html','oferta.html'):
-        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=48140843"></script>\n</head>',1)
+        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=51d711a5"></script>\n</head>',1)
         expected=expected.replace('lead-chat-ai.js"', 'lead-chat-ai.js?v=417c86ca"',1)
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
@@ -107,8 +121,33 @@ for file in html_files:
         assert 'class="hp-form-card" id="wycena-spolki" tabindex="-1"' in new
         assert '--growthos-launcher-visibility: hidden' in (ROOT/'assets/css/finance.css').read_text(encoding='utf-8')
         expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/favicon.png'))
+    if file=='oferta.html':
+        catalog=next(n for graph in expected_schema for n in graph['@graph'] if n['@type']=='OfferCatalog')
+        items=catalog['itemListElement']
+        domain='https://pracowniarachunkowosci.pl/'
+        for offer in items:
+            if offer['name']=='Księgowość e-commerce':
+                offer['url']=domain+'ksiegowosc-ecommerce.html'
+                offer['itemOffered']['name']=offer['name']
+            if offer['name']=='Raporty i controlling':
+                offer['url']=domain+'raporty-zarzadcze-controlling.html'
+        services=[
+            ('Zewnętrzny dział finansowy','zewnetrzny-dzial-finansowy'),
+            ('Prognoza płynności finansowej','zarzadzanie-plynnoscia-finansowa'),
+            ('Partner finansowy dla zarządu','partner-finansowy-dla-firm'),
+            ('Automatyzacja finansów i księgowości','automatyzacja-finansow-i-ksiegowosci'),
+            ('Księgowość firmy produkcyjnej','ksiegowosc-firm-produkcyjnych'),
+            ('Przegląd ksiąg spółki','przeglad-ksiag-spolki'),
+            ('Księgowość fundacji rodzinnej','ksiegowosc-fundacji-rodzinnej')]
+        items[4:4]=[{'@type':'Offer','name':name,'url':domain+slug+'.html',
+                      'itemOffered':{'@type':'Service','name':name}} for name,slug in services]
+        for offer in items:
+            url=offer['url'].removeprefix(domain).removeprefix('oferta.html')
+            assert url in [link.lstrip('/') for link in after.links], url
+        assert 'materiałach w repozytorium' not in new
+        assert len(re.findall(r'href="/\?service=wycena-spolki#kontakt">\s*Poproś o wstępną wycenę',new))==2
     assert after.schema==expected_schema,file+' JSON-LD changed'
-    assert [f for f in after.forms if f['attrs'].get('id')!='quote-form']==[f for f in before.forms if f['attrs'].get('id')!='quote-form'],file+' contact form contract changed'
+    assert [f for f in after.forms if f['attrs'].get('id')!='quote-form']==[f for f in HTML(expected).forms if f['attrs'].get('id')!='quote-form'],file+' contact form contract changed'
     assert [x for x in before.links if 'bookings.cloud.microsoft' in x]==[x for x in after.links if 'bookings.cloud.microsoft' in x],file+' Bookings changed'
     previous_bad=broken(file,before,baseline)
     current_bad=broken(file,after,lambda p:(ROOT/p).read_text(encoding='utf-8'))
@@ -133,6 +172,19 @@ for file in html_files:
 # Preserve the contracts, sources, delivery and consent-gated measurement verbatim.
 contact='assets/js/contact-form.js'
 script=(ROOT/contact).read_text(encoding='utf-8')
+for service in ('zewnetrzny-dzial-finansowy','raport-zarzadu','analiza-finansowa',
+                'plynnosc-finansowa','partner-finansowy','automatyzacja-finansow'):
+    # The descriptive fields are allowed only in these exact service contexts.
+    i=script.index("      '"+service+"': {")
+    j=script.index('      },',i)
+    block=script[i:j]
+    block,n=re.subn(r"        financial: true,\n        heading: '[^'\n]+',\n        intro: '[^'\n]+',\n        placeholder: '[^'\n]+',\n",'',block)
+    assert n==1,service
+    if service=='zewnetrzny-dzial-finansowy':
+        old=baseline(contact)
+        old_note=old[old.index('        note:',old.index("      'zewnetrzny-dzial-finansowy': {")):].splitlines()[0]
+        block=block.replace("        note: 'Napisz, kto prowadzi księgi i jakiej informacji brakuje do decyzji.'",old_note)
+    script=script[:i]+block+script[j:]
 for service in ['produkcja','przeglad-ksiag','raport-zarzadu',
                 'analiza-finansowa','plynnosc-finansowa','partner-finansowy','automatyzacja-finansow']:
     pattern=rf"^      '{service}': {{\n(?:        (?:label|topic|subject|className|note): '[^'\n]*',?\n){{5}}      }},\n"
@@ -205,8 +257,8 @@ for i,slug in enumerate(finance_pages+['doswiadczenie','index','oferta']):
     doc=HTML(text)
     assert len(set(doc.ids))==len(doc.ids),file
     assert len(re.findall(r'<h1\b',text))==1,file
-    assert '/assets/js/finance.js?v=48140843' in doc.links
-    assert '/assets/css/finance.css?v=6b7f6f63' in doc.links
+    assert '/assets/js/finance.js?v=51d711a5' in doc.links
+    assert '/assets/css/finance.css?v=f69eb332' in doc.links
     if 'lead-chat-ai.js' in text:
         assert 'lead-chat-ai.js?v=417c86ca' in text and 'data-bottom="104px"' in text
     missing=broken(file,doc,local)
@@ -243,7 +295,8 @@ for i,slug in enumerate(finance_pages+['doswiadczenie','index','oferta']):
         assert plan[3]==[4,85000,120000,185000,20000] and delay[3]==[4,85000,80000,185000,-20000]
         for j,(a,b) in enumerate(zip(plan,delay)):
             assert b[2]-a[2]=={3:-40000,5:40000}.get(j,0) and a[3]==b[3]
-        assert plan[5][-1]==delay[5][-1] and plan[-1][-1]==delay[-1][-1]
+        assert delay[4][-1]==-10000 and sum(row[-1]<0 for row in delay)==2
+        assert plan[5][-1]==delay[5][-1]==55000 and plan[-1][-1]==delay[-1][-1]
         print('13 weeks PASS, closing balances', plan[-1][-1],delay[-1][-1])
     if i==1:
         from decimal import Decimal
@@ -251,6 +304,12 @@ for i,slug in enumerate(finance_pages+['doswiadczenie','index','oferta']):
         for col in (1,2):
             income,cost,margin=[Decimal(row[col].replace(',','.')) for row in rows[:3]]
             assert income-cost==margin and 100*margin/income==Decimal(rows[3][col].strip('%'))
+        target=Decimal('0.75')
+        revenue=cost/target
+        assert revenue==Decimal('232.4') and '232,4 tys. zł' in text
+        assert round((revenue/income-1)*100,2)==Decimal('10.67') and '10,67%' in text
+        assert income*target==Decimal('157.5') and '157,5 tys. zł' in text
+        assert cost-income*target==Decimal('16.8') and '16,8 tys. zł' in text
         assert rows[3][1:]==['25%','17%','−8 pkt proc.']
     if i==2:
         matched,*exceptions=[int(r[1].replace(' ','')) for r in table_values(text)]
@@ -259,3 +318,16 @@ for anchor in ('przykladowy-raport','demo'):
     assert anchor in HTML(local(finance_pages[4]+'.html')).ids
 assert local(finance_pages[4]+'.html').count('https://pracowniarachunkowosci-debug.github.io/Accounting-Office-Automation/demo.html')>=2
 print('9 pages, internal links, metadata, anchors and calculations PASS')
+
+for file in ('index.html','ksiegowosc-spolka-z-oo.html'):
+    doc=local(file)
+    control=re.search(r'<select[^>]+name="documents"[^>]*>(.*?)</select>',doc,re.S)[1]
+    assert control.strip().startswith('<option value="" selected disabled>Wybierz przedział</option>')
+    assert control.count('selected')==1 and '<option>nie wiem</option>' in control
+for node in HTML(local(finance_pages[3]+'.html')).schema:
+    for faq in node.get('@graph',[node]):
+        if faq.get('@type')=='FAQPage':
+            assert any(q['acceptedAnswer']['text'].startswith('Możesz zachować obecne biuro.') for q in faq['mainEntity'])
+            for q in faq['mainEntity']:
+                assert q['acceptedAnswer']['text'] in local(finance_pages[3]+'.html').split('<body')[1]
+print('Campaign controls, OfferCatalog, document choices and margin scenarios PASS')

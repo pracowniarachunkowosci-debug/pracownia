@@ -83,5 +83,63 @@
   .fin-scroll .fin-table :is(th,td) { padding: 10px 6px; }
 }
 @media (max-width: 1100px) {
-  .hp-contact:target .hp-form-card { order: -1; }
+  #kontakt:target .hp-contact__intro { order: -2; }
+  #kontakt:target .hp-form-card { order: -1; }
+  #kontakt .hp-contact { row-gap: 16px; }
+  #kontakt .hp-contact__intro h2 { font-size: clamp(24px,6.8vw,32px); margin: 8px 0; }
+  #kontakt .hp-contact__intro .hp-copy { font-size: 16px; line-height: 1.45; margin: 0; }
+  #kontakt .hp-contact__intro .hp-eyebrow { display: none; }
+  #kontakt.hp-section { padding-top: 20px; }
+  #kontakt .hp-form-note { margin-bottom: 16px; padding: 12px 14px; }
+}
+
+/* Direct access to finance services and an accessible phone alternative. */
+.hero .fin-shortcut {
+  display: inline-flex; align-items: center; gap: 16px; max-width: 100%;
+  margin: 0 0 20px; padding: 14px 18px; border: 1px solid #ffcc00;
+  border-radius: 14px; color: white; text-decoration: none; line-height: 1.4;
+  font-size: 16px; font-weight: 700; background: #192f45;
+}
+.hero .fin-shortcut span { color: #ffcc00; font-size: 23px; }
+.hero .fin-shortcut:is(:hover,:focus-visible) { background: #284661; text-decoration: underline; }
+.hero .fin-shortcut:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+#kontakt .fin-phone { display: inline-flex; align-items: center; min-height: 44px; color: #14365d; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+#kontakt .hp-topic-only { grid-template-columns: minmax(0,1fr); }
+#kontakt .hp-topic-grid > div { min-width: 0; }
+#kontakt .hp-select { max-width: 100%; text-overflow: ellipsis; }
+#kontakt [hidden] { display: none; }
+#kontakt :is(input,textarea,select,button,a) { scroll-margin-block: 94px; }
+#kontakt textarea::placeholder { color: #546478; opacity: 1; }
+#kontakt .hp-form-note:focus-visible { outline: 3px solid #946700; outline-offset: 4px; }
+#proces .fin-transfer { border-top: 1px solid #566879; margin-top: 44px; padding-top: 44px; }
+@media (min-width: 901px) { #proces .fin-steps { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 900px) { #proces .fin-steps { grid-template-columns: 1fr; } }
+.fin-decision { font-size: clamp(24px,3vw,34px); margin: 36px 0 20px; }
+.fin-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.fin-options article { padding: clamp(18px,2.4vw,32px); background: #eef4fa; border-radius: 20px; }
+.fin-options article + article { background: #e8f6f1; }
+.fin-options h4 { font-size: 15px; color: #244c70; margin: 0 0 8px; }
+.fin-options article + article h4 { color: #10634e; }
+.fin-options strong { display: block; font-size: clamp(26px,3vw,36px); letter-spacing: -.035em; line-height: 1.15; }
+.fin-options small { font-variant-numeric: tabular-nums; color: #364d60; }
+.fin-options p { margin: 12px 0; }
+.fin-block .fin-options + .fin-note { max-width: none; margin-bottom: 20px; }
+@media (max-width: 650px) {
+  .fin-options { grid-template-columns: 1fr; gap: 12px; }
+  .fin-options p { font-size: 15px; line-height: 1.45; }
+  #kontakt .hp-form-card { padding: 18px; }
+  #kontakt .hp-select { font-size: 16px; }
+}
+
+/* Without scripting the menu button cannot expand the mobile navigation. */
+@media (scripting: none) and (max-width: 820px) {
+  header:is(.nav,.hp-nav) { position: static; }
+  header :is(.nav__inner,.hp-nav__inner) { flex-wrap: wrap; height: auto; padding-block: 14px; gap: 12px; }
+  header :is(.burger,.hp-burger) { display: none; }
+  header nav { width: 100%; }
+  #mainMenu {
+    display: flex; position: static; flex-flow: row wrap; gap: 4px 16px;
+    align-items: center; padding: 0; border: 0; box-shadow: none;
+  }
+  #mainMenu a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px; }
 }

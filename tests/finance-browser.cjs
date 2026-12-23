@@ -198,8 +198,8 @@ async function routing(browser) {
       await form.locator('[data-state=success]').waitFor();
       assert.equal(posts.length,last+1);
       assert.equal(posts.at(-1).message,'Zachowaj tekst');
-      assert.equal(posts.at(-1).utm_source,revoke ? undefined : '');
-      assert.equal(posts.at(-1).gclid,revoke ? undefined : '');
+      assert.equal(posts.at(-1).utm_source,undefined);
+      assert.equal(posts.at(-1).gclid,undefined);
       assert.equal(posts.at(-1).topic,topic);
       assert.equal(await page.evaluate(()=>dataLayer.some(e=>e.event==='web3forms_success')),false);
     }

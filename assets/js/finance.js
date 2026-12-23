@@ -11,7 +11,7 @@
       });
       document.getElementById('fin-status').textContent = selected === 'plan'
         ? 'Tydzień 4 kończy się saldem 20 000 zł. Wpłata 40 000 zł dociera zgodnie z planem.'
-        : 'Tydzień 4 kończy się saldem −20 000 zł. Wpłata 40 000 zł dociera w tygodniu 6.';
+        : 'Ujemne saldo przez dwa tygodnie. W 4. tygodniu brakuje 20 000 zł, w 5. tygodniu 10 000 zł. Po wpłacie 40 000 zł w 6. tygodniu oba warianty kończą tydzień z 55 000 zł.';
     };
     scenarios.addEventListener('change', update);
     window.addEventListener('pageshow', update);
@@ -23,15 +23,6 @@
   const keys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'];
   const params = new URLSearchParams(location.search);
   if (keys.some(key => params.has(key))) {
-    // Keep finance attribution on this site, outside the third-party form payload.
-    const finance = ['analiza-finansowa','plynnosc-finansowa','partner-finansowy',
-      'automatyzacja-finansow','raport-zarzadu','zewnetrzny-dzial-finansowy'];
-    const form = document.getElementById('leadForm');
-    if (form && finance.includes(params.get('service'))) {
-      for (const key of keys) {
-        if (form.elements[key]) form.elements[key].disabled = true;
-      }
-    }
     const links = new Map();
     document.querySelectorAll('main a[href], header a[href]').forEach(link => {
       const raw = link.getAttribute('href');
@@ -51,7 +42,9 @@
       });
     }
     for (const event of ['storage','pageshow','focus']) window.addEventListener(event, syncCampaign);
-    document.addEventListener('click', syncCampaign);
+    document.addEventListener('click', event => {
+      if (event.target.closest('#cookie-banner, #cookie-settings')) syncCampaign();
+    });
     syncCampaign();
   }
 
@@ -59,16 +52,19 @@
   const chat = document.querySelector('script[data-bottom][src*="lead-chat"]');
   if (!chat) return;
   const offset = parseFloat(chat.dataset.bottom);
-  const mobile = matchMedia('(max-width: 820px)');
   const actions = document.querySelectorAll(
     'main a, main button, main summary, main label, main input, main select, main textarea, ' +
-    '.hp-hero__cta, .hp-form-card, .fin-table, .fin-figure, .pr-sample__panel, footer a, #cookie-banner button'
+    '.hero .lead, .hero__scope, .hero .availability, .hero h1, .hero-card p, .hero .proof__item, ' +
+    '#raporty p, #raporty h2, #raporty h3, #zewnetrzny-dzial-finansowy p, #porownanie .head, ' +
+    '.hp-contact-card h3, .hp-contact-card p, #proces .head, #proces .fin-steps li, .hero-card li, .hero-card h2, ' +
+    '#zewnetrzny-dzial-finansowy h2, #raporty .eyebrow, .hero .eyebrow, .hero .badge, .fin-decision, ' +
+    '.fin-options, .fin-block p, .hp-contact__intro, .hp-hero__cta, .hp-form-card, .fin-table, .fin-figure, .pr-sample__panel, footer a, #cookie-banner button'
   );
   function updateLauncher() {
     const bottom = innerHeight - offset;
     const overlap = Array.prototype.some.call(actions, element => {
       const box = element.getBoundingClientRect();
-      const nearLauncher = mobile.matches || box.left < 180;
+      const nearLauncher = box.left < 248 && box.right > 8;
       return nearLauncher && box.width && box.height && box.top < bottom + 8 && box.bottom > bottom - 45 - 8;
     });
     document.documentElement.classList.toggle('hp-clear-actions', overlap);

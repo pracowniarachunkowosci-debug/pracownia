@@ -811,7 +811,12 @@
       gap: 44px;
       align-items: start;
     }
-    .hp-contact__side { position: sticky; top: 94px; }
+    .hp-contact { row-gap: 22px; }
+    @media (min-width: 1101px) {
+      .hp-contact { grid-template-rows: auto 1fr; }
+      .hp-form-card { grid-column: 2; grid-row: 1 / span 2; }
+    }
+    .hp-contact-card:first-child { margin-top: 0; }
     .hp-contact-card {
       margin-top: 24px;
       padding: 26px;
@@ -1267,7 +1272,6 @@
     #lead-status[data-state="error"] { border-color: #B91C1C; }
     #lead-status:focus-visible, .hp-form-note:focus-visible { outline: 3px solid #946700; outline-offset: 4px; }
     #kontakt, #wycena-spolki { scroll-margin-top: 84px; }
-    @media (max-width: 1100px) { .hp-contact--zdf .hp-form-card, .hp-contact--transfer .hp-form-card, .hp-contact--inquiry .hp-form-card { order: -1; } }
 
     /* Seasonal campaign: January 2027. See docs/styczen-2027/README.md. */
     .hp-season { padding: 32px 0; background: var(--hp-bg); }
@@ -1501,8 +1505,8 @@
   </script>
 
   <script defer src="/assets/js/cookie-settings.js" data-meta></script>
-  <link rel="stylesheet" href="/assets/css/finance.css?v=6b7f6f63">
-  <script defer src="/assets/js/finance.js?v=48140843"></script>
+  <link rel="stylesheet" href="/assets/css/finance.css?v=f69eb332">
+  <script defer src="/assets/js/finance.js?v=51d711a5"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -1958,44 +1962,28 @@
 
     <section class="hp-section" id="kontakt">
       <div class="hp-container hp-contact">
-        <div class="hp-contact__side">
+        <div class="hp-contact__intro">
           <span class="hp-eyebrow">Kontakt</span>
           <h2 class="hp-h2">Porozmawiajmy o księgowości Twojej spółki.</h2>
-          <p class="hp-copy">Opisz spółkę w formularzu, aby otrzymać propozycję zakresu i wycenę. Możesz też wybrać rozmowę online, jeśli wolisz najpierw omówić swoją sytuację.</p>
-
-          <div class="hp-contact-card">
-            <h3>Wolisz najpierw porozmawiać?</h3>
-            <p>Wybierz termin rozmowy w kalendarzu. Omówimy obecną księgowość, model działalności i oczekiwania zarządu.</p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
-              <a class="hp-btn hp-btn--yellow js-track-calendly" href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" target="_blank" rel="noopener noreferrer">Umów konsultację</a>
-              <a class="hp-btn hp-btn--outline" href="https://wa.me/48504853962" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            </div>
-          </div>
-
-          <div class="hp-contact-card">
-            <h3>Dane kontaktowe</h3>
-            <p><strong>Telefon:</strong> <a href="tel:+48504853962">+48 504 853 962</a></p>
-            <p><strong>Adres:</strong> Trawowa 19/1, 54-614 Wrocław</p>
-            <p><strong>Firma:</strong> PRACOWNIA RACHUNKOWOŚCI SP. Z O.O.</p>
-            <p><strong>e-mail:</strong> <a href="mailto:biuro@accounting-lab.pl">biuro@accounting-lab.pl</a></p>
-          </div>
+          <p class="hp-copy">Wybierz temat i krótko opisz, czego potrzebujesz. Ustalimy zakres i wycenę.</p>
+          <a class="fin-phone" href="tel:+48504853962">Zadzwoń · +48 504 853 962</a>
         </div>
 
         <div class="hp-form-card" id="wycena-spolki" tabindex="-1">
-          <div class="hp-form-note"><strong>Poproś o wycenę przez formularz.</strong> Opisz model działalności, liczbę dokumentów, zespół i potrzebne raporty. Na tej podstawie doprecyzujemy zakres i przygotujemy propozycję współpracy. Nie musisz wcześniej rezerwować rozmowy.</div>
+          <div class="hp-form-note" tabindex="-1" aria-live="polite">Podaj branżę i cel rozmowy. Jeśli pytasz o księgowość, wybierz przedział liczby dokumentów lub „nie wiem”.</div>
 
           <form action="https://api.web3forms.com/submit" method="POST" id="leadForm" data-contact-form="home">
             <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
             <input type="hidden" name="access_key" value="e4e94134-5946-445a-8f0a-7406585ec73e" />
             <input type="hidden" name="inquiry_source" value="strona-glowna" />
             <input type="hidden" name="subject" value="Strona główna - nowe zapytanie" />
-            <input type="hidden" name="utm_source" />
-            <input type="hidden" name="utm_medium" />
-            <input type="hidden" name="utm_campaign" />
-            <input type="hidden" name="utm_term" />
-            <input type="hidden" name="utm_content" />
-            <input type="hidden" name="gclid" />
-            <input type="hidden" name="fbclid" />
+            <input type="hidden" name="utm_source" disabled />
+            <input type="hidden" name="utm_medium" disabled />
+            <input type="hidden" name="utm_campaign" disabled />
+            <input type="hidden" name="utm_term" disabled />
+            <input type="hidden" name="utm_content" disabled />
+            <input type="hidden" name="gclid" disabled />
+            <input type="hidden" name="fbclid" disabled />
 
             <div class="hp-form-grid">
               <div class="hp-form-group">
@@ -2019,7 +2007,7 @@
               </div>
             </div>
 
-            <div class="hp-form-grid">
+            <div class="hp-form-grid hp-topic-grid">
               <div class="hp-form-group">
                 <label class="hp-label" for="topic">Temat</label>
                 <select class="hp-select" id="topic" name="topic">
@@ -2044,9 +2032,10 @@
               <div class="hp-form-group">
                 <label class="hp-label" for="documents">Liczba dokumentów / mies.</label>
                 <select class="hp-select" id="documents" name="documents">
+                  <option value="" selected disabled>Wybierz przedział</option>
                   <option>do 30</option>
                   <option>30–100</option>
-                  <option selected>100–250</option>
+                  <option>100–250</option>
                   <option>250–500</option>
                   <option>powyżej 500</option>
                   <option>nie wiem</option>
@@ -2066,10 +2055,29 @@
 
             <p id="lead-status" data-form-status role="status" aria-live="polite" tabindex="-1"></p>
             <p id="lead-next" data-form-next hidden><a href="/thank-you.html">Informacje po wysłaniu zapytania →</a></p>
-            <noscript><p>Po wysłaniu formularza status zapytania wyświetli Web3Forms.</p></noscript>
+            <noscript><p>Przy pytaniu o finanse pozostaw przedział dokumentów pusty. Po wysłaniu formularza status zapytania wyświetli Web3Forms.</p></noscript>
             <button class="hp-btn hp-btn--dark hp-submit" type="submit">Wyślij zapytanie</button>
           </form>
 
+        </div>
+
+        <div class="hp-contact__side">
+          <div class="hp-contact-card">
+            <h3>Wolisz najpierw porozmawiać?</h3>
+            <p>Wybierz termin w kalendarzu. Omówimy pytania zarządu i dostępność danych w spółce.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+              <a class="hp-btn hp-btn--yellow js-track-calendly" href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" target="_blank" rel="noopener noreferrer">Umów konsultację</a>
+              <a class="hp-btn hp-btn--outline" href="https://wa.me/48504853962" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="hp-contact-card">
+            <h3>Dane kontaktowe</h3>
+            <p><strong>Telefon:</strong> <a href="tel:+48504853962">+48 504 853 962</a></p>
+            <p><strong>Adres:</strong> Trawowa 19/1, 54-614 Wrocław</p>
+            <p><strong>Firma:</strong> PRACOWNIA RACHUNKOWOŚCI SP. Z O.O.</p>
+            <p><strong>e-mail:</strong> <a href="mailto:biuro@accounting-lab.pl">biuro@accounting-lab.pl</a></p>
+          </div>
         </div>
       </div>
     </section>
@@ -2153,12 +2161,6 @@
         });
       }
 
-      var params = new URLSearchParams(window.location.search);
-      ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'].forEach(function (param) {
-        var input = document.querySelector('input[name="' + param + '"]');
-        if (input && params.get(param)) input.value = params.get(param);
-      });
-
       function analyticsConsentGranted() {
         try { return localStorage.getItem('cookieConsent') === 'all'; } catch (error) { return false; }
       }
@@ -2175,7 +2177,7 @@
       });
     });
   </script>
-  <script src="/assets/js/contact-form.js?v=8222f64f" defer></script>
+  <script src="/assets/js/contact-form.js?v=50565d7d" defer></script>
   <!-- GrowthOS public lead chat -->
   <script
     async

@@ -2,6 +2,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const adsRequest = require('./ads-request.cjs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const tags = process.env.OFFLINE_TAG_DIR;
@@ -53,7 +54,7 @@ async function run(browser, width, group) {
         hits.push({event: pars.get('en'), state: pars.get('gcs'), page: req.frame().page()});
       }
     }
-    if (url.pathname.includes('/pagead/conversion/') && url.searchParams.get('en') === 'conversion') {
+    if (['conversion','1p-conversion'].includes(adsRequest(url))) {
       ads++;
     }
     return route.fulfill({body: '', contentType: 'application/javascript'});
