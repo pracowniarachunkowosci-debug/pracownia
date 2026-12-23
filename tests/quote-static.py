@@ -91,7 +91,7 @@ for file in html_files:
     assert len(after.ids)==len(set(after.ids)),file+' duplicate IDs'
     expected=with_shared_consent(file,old)
     if file in ('ksiegowosc-ecommerce.html','ksiegowosc-spolka-z-oo.html'):
-        expected=expected.replace('src="assets/js/contact-form.js"', 'src="assets/js/contact-form.js?v=50565d7d"', 1)
+        expected=expected.replace('src="assets/js/contact-form.js"', 'src="assets/js/contact-form.js?v=8c919c9f"', 1)
     if file=='ksiegowosc-ecommerce.html':
         assert new==expected,'e-commerce changed outside consent'
     if file=='index.html':
@@ -108,11 +108,13 @@ for file in html_files:
         for field in ('utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'):
             expected=expected.replace(f'name="{field}" />',f'name="{field}" disabled />')
         # The homepage pins the matching form and chat scripts across cached visits.
-        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=50565d7d"', 1)
+        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=8c919c9f"', 1)
         expected=expected.replace('src="https://growthos-mu.vercel.app/lead-chat-ai.js"', 'src="https://growthos-mu.vercel.app/lead-chat-ai.js?v=417c86ca"', 1)
     if file in ('index.html','oferta.html'):
-        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=51d711a5"></script>\n</head>',1)
+        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=cb6ee218"></script>\n</head>',1)
         expected=expected.replace('lead-chat-ai.js"', 'lead-chat-ai.js?v=417c86ca"',1)
+    if file in ('ksiegowosc-cit-estonski-online.html','ksiegowosc-spolka-z-oo.html'):
+        expected=expected.replace('</head>', '<script defer data-actions-only src="/assets/js/finance.js?v=cb6ee218"></script>\n</head>',1)
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
     if file=='index.html':
@@ -172,6 +174,18 @@ for file in html_files:
 # Preserve the contracts, sources, delivery and consent-gated measurement verbatim.
 contact='assets/js/contact-form.js'
 script=(ROOT/contact).read_text(encoding='utf-8')
+cit_context="""      'estonski-cit': {
+        label: 'Wycena księgowości na estońskim CIT',
+        topic: 'Estoński CIT',
+        subject: 'Estoński CIT - nowe zapytanie',
+        heading: 'Wyceń księgowość na estońskim CIT',
+        intro: 'Ustalmy, czy spółka potrzebuje bieżącej obsługi, czy dopiero planuje przejście.',
+        placeholder: 'Np. Jesteśmy już na estońskim CIT. Chcemy co miesiąc uzgadniać wypłaty dla wspólników.',
+        note: 'Opisz skalę działalności, planowany termin i rodzaje rozliczeń ze wspólnikami. Pomiń dane osobowe i dokumenty.'
+      },
+"""
+assert script.count(cit_context)==1
+script=script.replace(cit_context,'')
 for service in ('zewnetrzny-dzial-finansowy','raport-zarzadu','analiza-finansowa',
                 'plynnosc-finansowa','partner-finansowy','automatyzacja-finansow'):
     # The descriptive fields are allowed only in these exact service contexts.
@@ -257,8 +271,8 @@ for i,slug in enumerate(finance_pages+['doswiadczenie','index','oferta']):
     doc=HTML(text)
     assert len(set(doc.ids))==len(doc.ids),file
     assert len(re.findall(r'<h1\b',text))==1,file
-    assert '/assets/js/finance.js?v=51d711a5' in doc.links
-    assert '/assets/css/finance.css?v=f69eb332' in doc.links
+    assert '/assets/js/finance.js?v=cb6ee218' in doc.links
+    assert '/assets/css/finance.css?v=4d14d2d3' in doc.links
     if 'lead-chat-ai.js' in text:
         assert 'lead-chat-ai.js?v=417c86ca' in text and 'data-bottom="104px"' in text
     missing=broken(file,doc,local)
@@ -331,3 +345,48 @@ for node in HTML(local(finance_pages[3]+'.html')).schema:
             for q in faq['mainEntity']:
                 assert q['acceptedAnswer']['text'] in local(finance_pages[3]+'.html').split('<body')[1]
 print('Campaign controls, OfferCatalog, document choices and margin scenarios PASS')
+
+# SEO entry points and local navigation added after the finance review.
+from html import unescape
+
+def normalized(text):
+    return re.sub(r'\W+', '', unescape(re.sub(r'<[^>]+>', ' ', text)).lower())
+
+entries = ['blog/index', 'blog/zmiana-biura', 'blog/ile-kosztuje-ksiegowosc-spolki-z-oo',
+           'blog/controlling-kpi', 'blog/raport-miesieczny-dla-zarzadu-spolki-z-oo',
+           'blog/spolka-na-estonskim-cit-co-kontrolowac', 'ksiegowosc-cit-estonski-online',
+           'ksiegowosc-spolka-z-oo', 'ksiegowosc-online-spolka-z-oo', 'zmiana-biura-rachunkowego',
+           'raporty-zarzadcze-controlling']
+titles, descriptions = set(), set()
+for slug in entries:
+    file = slug + '.html'
+    text = local(file)
+    doc = HTML(text)
+    url = 'https://pracowniarachunkowosci.pl/' + ('blog/' if slug=='blog/index' else file)
+    assert doc.canonical == [url] and sitemap.count(url)==1, file
+    assert re.findall(r'<meta property="og:url" content="([^"]+)"',text) == [url],file
+    assert not broken(file,doc,local), (file,broken(file,doc,local))
+    assert len(set(doc.ids))==len(doc.ids),file
+    assert all(not re.search(r'[?&](utm_\w+|gclid|fbclid)=',link) for link in doc.links if not urlparse(link).netloc),file
+    title, = re.findall(r'<title>(.*?)</title>',text,re.S)
+    h1, = re.findall(r'<h1\b[^>]*>(.*?)</h1>',text,re.S)
+    desc, = [a['content'] for a in doc.seo if a['name']=='description']
+    robots, = [a['content'] for a in doc.seo if a['name']=='robots']
+    assert title.strip() and normalized(h1) and desc.strip() and 'noindex' not in robots, file
+    assert title not in titles and desc not in descriptions, file
+    titles.add(title)
+    descriptions.add(desc)
+    visible = normalized(re.sub(r'<script\b.*?</script>', '', text.split('<body',1)[1], flags=re.S))
+    for schema in doc.schema:
+        for node in schema.get('@graph',[schema]) if isinstance(schema,dict) else schema:
+            if node.get('@type')=='FAQPage':
+                for item in node['mainEntity']:
+                    assert normalized(item['acceptedAnswer']['text']) in visible, (file,item['name'])
+            if node.get('@type') in ['Article','BlogPosting']:
+                assert normalized(node['headline'])==normalized(h1),file
+                assert node['dateModified'] in re.findall(r'<meta property="article:modified_time" content="([^"]+)"',text),file
+assert 'https://pracowniarachunkowosci.pl/blog/index.html' not in sitemap
+assert 'href="index.html"' not in local('blog/index.html')
+assert local('ksiegowosc-cit-estonski-online.html').count('href="/?service=estonski-cit#kontakt"')==2
+assert 'href="../ksiegowosc-ecommerce.html#indywidualna-wycena"' in local(entries[2]+'.html')
+print('SEO: titles, headings, JSON-LD, dates, links, canonical and sitemap PASS',len(entries))
