@@ -361,7 +361,7 @@
     <button type="button" data-choice="essential">Tylko niezbędne</button>
     <button type="button" data-choice="all">Akceptuję wszystkie</button>
   </aside>
-  <script defer src="/assets/js/cookie-settings.js"></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba" data-booking-label="przeksztalcenia_calendly"></script>
 
   <footer class="footer">
     <div class="container">
@@ -420,12 +420,6 @@
         document.addEventListener('keydown', function (event) { if (event.key === 'Escape') setMenu(false); });
       }
 
-      document.querySelectorAll('.js-track-calendly').forEach(function (link) {
-        link.addEventListener('click', function () {
-          if (typeof gtag === 'function') gtag('event', 'click_calendly', { event_category: 'lead', event_label: 'przeksztalcenia_calendly' });
-          if (typeof fbq === 'function') fbq('track', 'Contact');
-        });
-      });
     });
   </script>
   <!-- GrowthOS public lead chat -->

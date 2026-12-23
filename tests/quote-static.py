@@ -2,7 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse, unquote
-import json, re, subprocess
+import json, re, subprocess, hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'bf3fe53b34ab69593a3ec6f6f03e40fbe5fa4993'
@@ -57,8 +57,26 @@ def with_shared_consent(file, html):
     start = "      var key='cookieConsent'," if file=='ksiegowosc-ecommerce.html' else "\n      var consentKey = 'cookieConsent';"
     i = html.index(start)
     j = html.index('\n    });\n  </script>', i)
-    tag = '  <script defer src="/assets/js/cookie-settings.js" data-meta></script>\n'
+    labels = {'index.html':'home_calendly_v3', 'ksiegowosc-ecommerce.html':'landing_ecommerce_calendly',
+              'ksiegowosc-spolka-z-oo.html':'landing_spolka_z_oo_calendly'}
+    label = labels.get(file, 'oferta_calendly')
+    pixel = '' if file == 'index.html' else ' data-booking-meta'
+    tag = f'  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba" data-booking-label="{label}"{pixel} data-meta></script>\n'
     return (html[:i] + html[j+1:]).replace('</head>',tag+'</head>',1)
+
+# Only the old booking listener is replaced. Compare all remaining script text
+# against BASE, including the surrounding DOMContentLoaded handler.
+def without_booking_handler(text,file):
+    prefix="      document.querySelectorAll('.js-track-calendly')"
+    assert text.count(prefix)==1, file
+    start=text.index(prefix)
+    if file=='index.html':
+        start=text.index('      function analyticsConsentGranted()')
+    end=text.index('\n',text.index("event_label:",start))
+    if file!='ksiegowosc-ecommerce.html':
+        end=text.index('\n      });',end)+len('\n      });')
+    assert text[start:end].count('click_calendly')==1
+    return text[:start]+text[end+1:]
 
 changed=subprocess.check_output(['git','diff','--name-only',BASE],cwd=ROOT).decode().splitlines()
 # This regression suite targets the live quote and contact surfaces even on a clean checkout.
@@ -90,8 +108,11 @@ for file in html_files:
         assert re.findall(fr'<{tag}[^>]*>.*?</{tag}>',old,re.S)==re.findall(fr'<{tag}[^>]*>.*?</{tag}>',new,re.S),file+tag
     assert len(after.ids)==len(set(after.ids)),file+' duplicate IDs'
     expected=with_shared_consent(file,old)
+    expected=expected.replace('quote-ui.mjs"', 'quote-ui.mjs?v=95e4d82a"')
+    expected=expected.replace('quote-calculator.css"', 'quote-calculator.css?v=b40aae65"')
+    expected=without_booking_handler(expected,file)
     if file in ('ksiegowosc-ecommerce.html','ksiegowosc-spolka-z-oo.html'):
-        expected=expected.replace('src="assets/js/contact-form.js"', 'src="assets/js/contact-form.js?v=8c919c9f"', 1)
+        expected=expected.replace('src="assets/js/contact-form.js"', 'src="assets/js/contact-form.js?v=6d766a41"', 1)
     if file=='ksiegowosc-ecommerce.html':
         assert new==expected,'e-commerce changed outside consent'
     if file=='index.html':
@@ -108,13 +129,13 @@ for file in html_files:
         for field in ('utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'):
             expected=expected.replace(f'name="{field}" />',f'name="{field}" disabled />')
         # The homepage pins the matching form and chat scripts across cached visits.
-        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=8c919c9f"', 1)
+        expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=6d766a41"', 1)
         expected=expected.replace('src="https://growthos-mu.vercel.app/lead-chat-ai.js"', 'src="https://growthos-mu.vercel.app/lead-chat-ai.js?v=417c86ca"', 1)
     if file in ('index.html','oferta.html'):
-        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=cb6ee218"></script>\n</head>',1)
+        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=5d7ddf0e"></script>\n</head>',1)
         expected=expected.replace('lead-chat-ai.js"', 'lead-chat-ai.js?v=417c86ca"',1)
     if file in ('ksiegowosc-cit-estonski-online.html','ksiegowosc-spolka-z-oo.html'):
-        expected=expected.replace('</head>', '<script defer data-actions-only src="/assets/js/finance.js?v=cb6ee218"></script>\n</head>',1)
+        expected=expected.replace('</head>', '<script defer data-actions-only src="/assets/js/finance.js?v=5d7ddf0e"></script>\n</head>',1)
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
     if file=='index.html':
@@ -217,7 +238,15 @@ def protected_form_sections(code):
     return code[:code.index('\n',routing)],code[end:]
 assert protected_form_sections(script)==protected_form_sections(approved),'shared contact logic changed'
 for file in ['assets/js/quote-config.mjs','assets/js/quote-engine.mjs','assets/js/quote-ui.mjs','robots.txt','CNAME']:
-    assert (ROOT/file).read_text(encoding='utf-8').replace('\r\n','\n')==baseline(file).replace('\r\n','\n'), file+' changed'
+    actual=(ROOT/file).read_text(encoding='utf-8')
+    expected=baseline(file).replace('\r\n','\n')
+    if file=='assets/js/quote-ui.mjs':
+        # The approved CIT exclusion, formdata guard and focus change are confined to this adapter.
+        assert hashlib.sha256(actual.encode()).hexdigest()=='95e4d82afce671eb7e432090a2e5569f105c1bd1af35ad20a80da818e0462e73'
+        assert actual[actual.index('  const controls'):actual.index('  function syncTopic')] == expected[expected.index('  const controls'):expected.index('  function clearAttachment')]
+        assert actual[actual.index("  form.addEventListener('submit'"):] == expected[expected.index("  form.addEventListener('submit'"):]
+    else:
+        assert actual==expected,file+' changed'
 # Legacy article scripts no longer own consent or emit leads on submit.
 main=baseline('assets/js/main.js').replace('\r\n','\n')
 main=main[:main.index('  // Consent Mode + Meta Pixel')].rstrip()+'\n});\n'
@@ -225,6 +254,7 @@ main=main[:main.index('      // Event lead dla GA4/GTM')]+main[main.index('     
 assert (ROOT/'assets/js/main.js').read_text(encoding='utf-8')==main, 'article handlers changed'
 finance='assets/js/zewnetrzny-dzial-finansowy.js'
 expected=baseline(finance).split('      var consentKey =')[0].rstrip()+'\n    });\n'
+expected=without_booking_handler(expected,finance)
 assert (ROOT/finance).read_text(encoding='utf-8')==expected, 'finance handlers changed'
 for file in ROOT.rglob('*'):
     if '.git' in file.parts or 'docs' in file.parts or file.suffix not in ('.html','.mjs','.js','.txt','.css'): continue
@@ -243,7 +273,7 @@ widget=html.split('<section class="sec sec-soft" aria-labelledby="quote-title"')
 assert all(marker not in widget for marker in ['data-step','data-next','data-back','data-progress'])
 assert widget.count('data-handoff')==1
 section_pattern=r'<section class="sec sec-soft" aria-labelledby="quote-title".*?</section>'
-assert re.findall(section_pattern,html,re.S)==re.findall(section_pattern,baseline('ksiegowosc-spolka-z-oo.html'),re.S),'approved calculator changed'
+assert re.findall(section_pattern,html.replace('                  <p class="quote-package">Pakiet Start</p>\n',''),re.S)==re.findall(section_pattern,baseline('ksiegowosc-spolka-z-oo.html'),re.S),'approved calculator changed'
 assert all(marker not in widget for marker in ['data-sliders','data-tax-options','data-packages','data-conversions','data-mobile-total'])
 assert 'data-fields' in widget and 'data-annual-notice' in widget
 assert widget.count('data-value="total"')==1
@@ -271,7 +301,7 @@ for i,slug in enumerate(finance_pages+['doswiadczenie','index','oferta']):
     doc=HTML(text)
     assert len(set(doc.ids))==len(doc.ids),file
     assert len(re.findall(r'<h1\b',text))==1,file
-    assert '/assets/js/finance.js?v=cb6ee218' in doc.links
+    assert '/assets/js/finance.js?v=5d7ddf0e' in doc.links
     assert '/assets/css/finance.css?v=4d14d2d3' in doc.links
     if 'lead-chat-ai.js' in text:
         assert 'lead-chat-ai.js?v=417c86ca' in text and 'data-bottom="104px"' in text
@@ -387,6 +417,6 @@ for slug in entries:
                 assert node['dateModified'] in re.findall(r'<meta property="article:modified_time" content="([^"]+)"',text),file
 assert 'https://pracowniarachunkowosci.pl/blog/index.html' not in sitemap
 assert 'href="index.html"' not in local('blog/index.html')
-assert local('ksiegowosc-cit-estonski-online.html').count('href="/?service=estonski-cit#kontakt"')==2
+assert local('ksiegowosc-cit-estonski-online.html').count('href="/?service=estonski-cit#kontakt"')==3
 assert 'href="../ksiegowosc-ecommerce.html#indywidualna-wycena"' in local(entries[2]+'.html')
 print('SEO: titles, headings, JSON-LD, dates, links, canonical and sitemap PASS',len(entries))

@@ -186,17 +186,51 @@
       var defaults = {heading: heading.textContent, intro: intro.textContent,
         placeholder: form.elements.message.placeholder, note: note.textContent};
 
+      var choice = document.querySelector('.hp-topic-choice');
+      var initialTopic = topic.value;
+      var edited = false;
+      form.addEventListener('input', function () { edited = true; });
+      form.addEventListener('change', function () {
+        edited = true;
+        choice.hidden = true;
+      });
+
       function applyQuoteTopic() {
-        if (window.location.hash === '#wycena-spolki' && !topicChanged && !context) {
-          applyContext(contexts['wycena-spolki']);
+        var wantsQuote = window.location.hash === '#wycena-spolki';
+        choice.hidden = true;
+        if (edited || topicChanged) {
+          if (wantsQuote && topic.value !== contexts['wycena-spolki'].topic) {
+            choice.querySelector('[data-current-topic]').textContent = topic.value;
+            choice.hidden = false;
+            choice.querySelector('[data-keep-topic]').focus({preventScroll: true});
+          }
+          return;
+        }
+        if (wantsQuote) applyContext(contexts['wycena-spolki']);
+        else if (context) applyContext(context);
+        else {
+          topic.value = initialTopic;
+          updateTopic();
         }
       }
+      choice.addEventListener('click', function (event) {
+        if (!event.target.closest('button')) return;
+        if (event.target.closest('[data-use-quote]')) applyContext(contexts['wycena-spolki']);
+        topicChanged = true;
+        choice.hidden = true;
+        note.focus({preventScroll:true});
+      });
+      // A repeated fragment click does not fire hashchange.
+      document.querySelector('a[href="#wycena-spolki"]').addEventListener('click', function (event) {
+        if (location.hash === '#wycena-spolki' && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          requestAnimationFrame(applyQuoteTopic);
+        }
+      });
       function showContact() {
         if (location.hash !== '#kontakt' || form.contains(document.activeElement)) return;
         document.getElementById('kontakt').scrollIntoView({behavior: 'instant', block: 'start'});
         note.focus({preventScroll: true});
       }
-      if (context) applyContext(context);
       applyQuoteTopic();
       window.addEventListener('hashchange', function () { applyQuoteTopic(); showContact(); });
       window.addEventListener('load', showContact, {once:true});

@@ -1048,9 +1048,9 @@
 }
   </script>
 
-  <script defer src="/assets/js/cookie-settings.js" data-meta></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba" data-booking-label="oferta_calendly" data-booking-meta data-meta></script>
   <link rel="stylesheet" href="/assets/css/finance.css?v=4d14d2d3" />
-  <script defer data-actions-only src="/assets/js/finance.js?v=cb6ee218"></script>
+  <script defer data-actions-only src="/assets/js/finance.js?v=5d7ddf0e"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -1107,7 +1107,7 @@
             <strong style="display:block;font-size:20px;color:var(--navy);">Obsługa od 1400 zł netto miesięcznie</strong>
             <span style="display:block;margin-top:6px;color:#334155;">Cena początkowa dotyczy pakietu Rozwój. Wycena zależy m.in. od liczby i rodzaju dokumentów, rozrachunków, zatrudnienia, VAT, transakcji zagranicznych oraz potrzebnego zakresu raportowania.</span>
             <span style="display:block;margin-top:8px;color:#334155;font-size:13px;">Pakiet Rozwój obejmuje miesięczny raport KPI i podstawowe informacje o cash-flow. Strategia dodaje rozbudowany miesięczny raport zarządczy i comiesięczne spotkanie online.</span>
-            <a class="btn btn--dark" style="margin-top:14px;" href="ksiegowosc-spolka-z-oo.html#kalkulator-wyceny">Oszacuj koszt obsługi</a><p>Bieżąca obsługa estońskiego CIT wymaga minimum pakietu Rozwój od 1400 zł netto miesięcznie, bez osobnej dopłaty za estoński CIT. Analizę przejścia i wdrożenie wyceniamy indywidualnie. Jeśli nie znasz formy opodatkowania, zaczniemy od konsultacji.</p><p>Jedna dodatkowa opłata roczna odpowiada abonamentowi pakietu obowiązującego w grudniu danego roku — Start 900 zł, Rozwój 1400 zł, Strategia 2500 zł netto. Obejmuje standardowe zamknięcie ksiąg, przygotowanie sprawozdania finansowego oraz CIT-8 albo CIT-8E. Nie wliczamy do jej podstawy e-commerce, kadr, przelewów, dodatkowych dokumentów ani innych zmiennych usług. Złożenie SF w KRS jest dodatkowo płatne i wyceniane indywidualnie. Korekty lat ubiegłych, audyty i niestandardowe czynności wyceniamy osobno.</p>
+            <a class="btn btn--dark" style="margin-top:14px;" href="/?service=estonski-cit#kontakt">Zapytaj o wycenę estońskiego CIT</a><p>Bieżąca obsługa estońskiego CIT wymaga minimum pakietu Rozwój od 1400 zł netto miesięcznie, bez osobnej dopłaty za estoński CIT. Analizę przejścia i wdrożenie wyceniamy indywidualnie. Jeśli nie znasz formy opodatkowania, zaczniemy od konsultacji.</p><p>Jedna dodatkowa opłata roczna odpowiada abonamentowi pakietu obowiązującego w grudniu danego roku — Start 900 zł, Rozwój 1400 zł, Strategia 2500 zł netto. Obejmuje standardowe zamknięcie ksiąg, przygotowanie sprawozdania finansowego oraz CIT-8 albo CIT-8E. Nie wliczamy do jej podstawy e-commerce, kadr, przelewów, dodatkowych dokumentów ani innych zmiennych usług. Złożenie SF w KRS jest dodatkowo płatne i wyceniane indywidualnie. Korekty lat ubiegłych, audyty i niestandardowe czynności wyceniamy osobno.</p>
           </div>
         </div>
 
@@ -1461,17 +1461,6 @@
         });
       }
 
-      document.querySelectorAll('.js-track-calendly').forEach(function (link) {
-        link.addEventListener('click', function () {
-          if (typeof gtag === 'function') {
-            gtag('event', 'click_calendly', {
-              event_category: 'lead',
-              event_label: 'oferta_calendly'
-            });
-          }
-          if (typeof fbq === 'function') fbq('track', 'Contact');
-        });
-      });
     });
   </script>
   <!-- GrowthOS public lead chat -->

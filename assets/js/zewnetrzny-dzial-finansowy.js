@@ -33,17 +33,6 @@
         try { return localStorage.getItem('cookieConsent') === 'all'; } catch (error) { return false; }
       }
 
-      document.querySelectorAll('.js-track-calendly').forEach(function (link) {
-        link.addEventListener('click', function () {
-          if (typeof gtag === 'function' && hasAnalyticsConsent()) {
-            gtag('event', 'click_calendly', {
-              event_category: 'engagement',
-              event_label: 'zewnetrzny_dzial_finansowy_calendly',
-              cta_location: link.dataset.ctaLocation || 'footer'
-            });
-          }
-        });
-      });
 
       document.querySelectorAll('.js-track-contact').forEach(function (link) {
         link.addEventListener('click', function () {

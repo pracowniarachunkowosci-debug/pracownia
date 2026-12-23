@@ -836,6 +836,11 @@
       padding: 34px;
       box-shadow: var(--hp-shadow-lg);
     }
+    .hp-topic-choice { margin-bottom:16px; padding:16px; border-radius:14px; background:#fff8dc; color:#102336; }
+    .hp-topic-choice p { margin:0 0 12px; line-height:1.5; font-size:15px; }
+    .hp-topic-choice button { padding:10px 12px; min-height:44px; margin:4px 4px 0 0; border:1px solid #102336; border-radius:10px; font:inherit; font-size:14px; font-weight:700; color:#102336; background:white; cursor:pointer; }
+    .hp-topic-choice [data-use-quote] { background:#102336; color:white; }
+    .hp-topic-choice button:focus-visible { outline:3px solid #1d5cb0; outline-offset:3px; }
     .hp-form-note {
       margin-bottom: 22px;
       padding: 16px 18px;
@@ -1504,9 +1509,9 @@
 }
   </script>
 
-  <script defer src="/assets/js/cookie-settings.js" data-meta></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba" data-booking-label="home_calendly_v3" data-meta></script>
   <link rel="stylesheet" href="/assets/css/finance.css?v=4d14d2d3">
-  <script defer src="/assets/js/finance.js?v=cb6ee218"></script>
+  <script defer src="/assets/js/finance.js?v=5d7ddf0e"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -1970,6 +1975,11 @@
         </div>
 
         <div class="hp-form-card" id="wycena-spolki" tabindex="-1">
+          <div class="hp-topic-choice" role="group" aria-labelledby="topic-question" hidden>
+            <p id="topic-question">Wybrany temat to „<strong data-current-topic></strong>”. Czy zmienić go na wycenę księgowości? Wpisane dane zostaną zachowane.</p>
+            <button type="button" data-keep-topic>Zachowaj temat</button>
+            <button type="button" data-use-quote>Wybierz wycenę księgowości</button>
+          </div>
           <div class="hp-form-note" tabindex="-1" aria-live="polite">Podaj branżę i cel rozmowy. Jeśli pytasz o księgowość, wybierz przedział liczby dokumentów lub „nie wiem”.</div>
 
           <form action="https://api.web3forms.com/submit" method="POST" id="leadForm" data-contact-form="home">
@@ -2161,23 +2171,9 @@
         });
       }
 
-      function analyticsConsentGranted() {
-        try { return localStorage.getItem('cookieConsent') === 'all'; } catch (error) { return false; }
-      }
-
-      document.querySelectorAll('.js-track-calendly').forEach(function (link) {
-        link.addEventListener('click', function () {
-          if (typeof gtag === 'function' && analyticsConsentGranted()) {
-            gtag('event', 'click_calendly', {
-              event_category: 'engagement',
-              event_label: 'home_calendly_v3'
-            });
-          }
-        });
-      });
     });
   </script>
-  <script src="/assets/js/contact-form.js?v=8c919c9f" defer></script>
+  <script src="/assets/js/contact-form.js?v=6d766a41" defer></script>
   <!-- GrowthOS public lead chat -->
   <script
     async

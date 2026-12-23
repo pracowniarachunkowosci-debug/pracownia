@@ -53,6 +53,7 @@
   if (!chat) return;
   const offset = parseFloat(chat.dataset.bottom);
   const actions = document.querySelectorAll(
+    '.quote-result-card, [data-contact-quote], #quote-cit, ' +
     'main a, main button, main summary, main label, main input, main select, main textarea, ' +
     '.hero .lead, .hero__scope, .hero .availability, .hero h1, .hero-card p, .hero .proof__item, ' +
     '#raporty p, #raporty h2, #raporty h3, #zewnetrzny-dzial-finansowy p, #porownanie .head, ' +

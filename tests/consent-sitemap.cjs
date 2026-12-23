@@ -37,7 +37,7 @@ async function audit(browser, url) {
   await page.addInitScript(() => localStorage.setItem('cookieConsent','all'));
   await page.goto(url, {referer:referrer});
   await page.waitForTimeout(3300);
-  const scripts = await page.locator('script[src="/assets/js/cookie-settings.js"]').count();
+  const scripts = await page.locator('script[src="/assets/js/cookie-settings.js?v=9c72a2ba"]').count();
   await page.close();
   assert.equal(scripts, 1, url);
   assert.deepEqual(errors, [], url);
