@@ -64,20 +64,58 @@
     '.offer-alternatives, .article-hero .lead, #obsluga-miesieczna, .offer-jumps, ' +
     '.fin-options, .fin-block p, .hp-contact__intro, .hp-hero__cta, .hp-form-card, .fin-table, .fin-figure, .pr-sample__panel, footer a, #cookie-banner button'
   );
+  // The host can appear after the page loads or switch to the fallback.
+  // Both widgets replace their shadow contents when the panel opens/closes.
+  let root, launcher, frame;
+  const resize = window.ResizeObserver && new ResizeObserver(schedule);
+  const shadowChanges = new MutationObserver(bindLauncher);
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(updateLauncher);
+  }
+  function bindLauncher() {
+    const next = root?.querySelector('.bubble');
+    if (next !== launcher) {
+      if (launcher) resize?.unobserve(launcher);
+      launcher = next;
+      if (launcher) resize?.observe(launcher);
+    }
+    schedule();
+  }
+  function bindHost() {
+    const next = document.querySelector('#growthos-lead-chat-ai, #growthos-lead-chat')?.shadowRoot;
+    if (next !== root) {
+      shadowChanges.disconnect();
+      root = next;
+      if (root) shadowChanges.observe(root, {childList:true, subtree:true});
+    }
+    bindLauncher();
+  }
   function updateLauncher() {
+    frame = 0;
+    // visibility:hidden preserves the real geometry, including safe-area offsets.
+    const bounds = launcher?.getBoundingClientRect();
+    const mobile = matchMedia('(max-width: 520px)').matches;
     const bottom = innerHeight - offset;
-    const overlap = Array.prototype.some.call(actions, element => {
+    const bubble = bounds?.width && bounds.height ? bounds : {
+      left: mobile ? 8 : innerWidth - 238, right: mobile ? 228 : innerWidth - 18,
+      top: bottom - 45, bottom
+    };
+    const overlap = (!root || launcher != null) && Array.prototype.some.call(actions, element => {
       const box = element.getBoundingClientRect();
-      const nearLauncher = box.left < 248 && box.right > 8;
-      return nearLauncher && box.width && box.height && box.top < bottom + 8 && box.bottom > bottom - 45 - 8;
+      return box.width && box.height && box.left < bubble.right + 8 && box.right > bubble.left - 8 &&
+        box.top < bubble.bottom + 8 && box.bottom > bubble.top - 8;
     });
     document.documentElement.classList.toggle('hp-clear-actions', overlap);
   }
-  window.addEventListener('scroll', updateLauncher, {passive: true});
-  window.addEventListener('resize', updateLauncher);
-  window.addEventListener('pageshow', updateLauncher);
-  document.addEventListener('toggle', updateLauncher, true);
-  document.addEventListener('click', () => requestAnimationFrame(updateLauncher));
-  if (window.ResizeObserver) new ResizeObserver(updateLauncher).observe(document.body);
-  updateLauncher();
+  new MutationObserver(bindHost).observe(document.body, {childList:true});
+  resize?.observe(document.body);
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  window.visualViewport?.addEventListener('resize', schedule);
+  window.addEventListener('pageshow', bindHost);
+  document.addEventListener('toggle', schedule, true);
+  document.addEventListener('click', schedule);
+  document.addEventListener('load', schedule, true);
+  bindHost();
 })();

@@ -174,9 +174,16 @@ async function navigation(browser,width,height) {
       await page.locator('main').evaluate(el=>{el.style.paddingTop='1100px';});
       await target.evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-innerHeight+132,behavior:'instant'}));
       await page.waitForTimeout(150);
-      const box=await target.boundingBox();
+      let box=await target.boundingBox();
       const bubble=await page.locator('#launcher').evaluate(el=>el.getBoundingClientRect().toJSON());
-      assert.ok(box.y<bubble.bottom && box.y+box.height>bubble.top && box.x<bubble.right,selector+' forced collision');
+      if (box.x+box.width<=bubble.left || box.x>=bubble.right) {
+        await target.evaluate((el,x)=>{el.style.translate=x+'px 0';},bubble.x+5-box.x-box.width);
+        await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+        await page.waitForTimeout(120);
+        box=await target.boundingBox();
+      }
+      assert.ok(box.y<bubble.bottom && box.y+box.height>bubble.top && box.x<bubble.right &&
+        box.x+box.width>bubble.left,selector+' forced collision');
       assert.ok(!await page.locator('#launcher').isVisible(),selector);
     }
   }

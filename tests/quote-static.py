@@ -114,7 +114,11 @@ for file in html_files:
     if file in ('ksiegowosc-ecommerce.html','ksiegowosc-spolka-z-oo.html'):
         expected=expected.replace('src="assets/js/contact-form.js"', 'src="assets/js/contact-form.js?v=6d766a41"', 1)
     if file=='ksiegowosc-ecommerce.html':
-        assert new==expected,'e-commerce changed outside consent'
+        old_logo='"logo": "https://pracowniarachunkowosci.pl/assets/logo.png"'
+        new_logo='"logo": "https://pracowniarachunkowosci.pl/ig-image.jpg"'
+        assert expected.count(old_logo)==1
+        expected=expected.replace(old_logo,new_logo)
+        assert new==expected,'e-commerce changed outside consent and publisher logo'
     if file=='index.html':
         # The seven URL parameters are now read only on submission.
         snippet = """      var params = new URLSearchParams(window.location.search);
@@ -132,18 +136,20 @@ for file in html_files:
         expected=expected.replace('src="/assets/js/contact-form.js"', 'src="/assets/js/contact-form.js?v=6d766a41"', 1)
         expected=expected.replace('src="https://growthos-mu.vercel.app/lead-chat-ai.js"', 'src="https://growthos-mu.vercel.app/lead-chat-ai.js?v=417c86ca"', 1)
     if file in ('index.html','oferta.html'):
-        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=5d7ddf0e"></script>\n</head>',1)
+        expected=expected.replace('</head>', '<script defer src="/assets/js/finance.js?v=1890c9bc"></script>\n</head>',1)
         expected=expected.replace('lead-chat-ai.js"', 'lead-chat-ai.js?v=417c86ca"',1)
     if file in ('ksiegowosc-cit-estonski-online.html','ksiegowosc-spolka-z-oo.html'):
-        expected=expected.replace('</head>', '<script defer data-actions-only src="/assets/js/finance.js?v=5d7ddf0e"></script>\n</head>',1)
+        expected=expected.replace('</head>', '<script defer data-actions-only src="/assets/js/finance.js?v=1890c9bc"></script>\n</head>',1)
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
+    if file=='ksiegowosc-ecommerce.html':
+        expected_schema=HTML(expected).schema
     if file=='index.html':
         assert after.links.count('#wycena-spolki') == 1 and 'wycena-spolki' in after.ids
         assert 'href="#wycena-spolki">Poproś o wycenę księgowości</a>' in new
         assert 'class="hp-form-card" id="wycena-spolki" tabindex="-1"' in new
         assert '--growthos-launcher-visibility: hidden' in (ROOT/'assets/css/finance.css').read_text(encoding='utf-8')
-        expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/favicon.png'))
+        expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/ig-image.jpg'))
     if file=='oferta.html':
         catalog=next(n for graph in expected_schema for n in graph['@graph'] if n['@type']=='OfferCatalog')
         items=catalog['itemListElement']
@@ -229,7 +235,8 @@ assert "window.location.hash === '#wycena-spolki'" in script
 assert "applyContext(contexts['wycena-spolki'])" in script
 guard=(ROOT/'assets/js/finance.js').read_text(encoding='utf-8')
 assert "classList.toggle('hp-clear-actions', overlap)" in guard
-assert "bottom - 45 - 8" in guard and '.hp-form-card' in guard
+assert all(token in guard for token in ('bubble.top - 8', 'bubble.bottom + 8', 'bubble.right + 8', 'bubble.left - 8'))
+assert 'launcher?.getBoundingClientRect()' in guard and '.hp-form-card' in guard
 assert "form.elements.topic.addEventListener('change'" in script
 approved=baseline(contact)
 def protected_form_sections(code):
@@ -301,7 +308,7 @@ for i,slug in enumerate(finance_pages+['doswiadczenie','index','oferta']):
     doc=HTML(text)
     assert len(set(doc.ids))==len(doc.ids),file
     assert len(re.findall(r'<h1\b',text))==1,file
-    assert '/assets/js/finance.js?v=5d7ddf0e' in doc.links
+    assert '/assets/js/finance.js?v=1890c9bc' in doc.links
     assert '/assets/css/finance.css?v=4d14d2d3' in doc.links
     if 'lead-chat-ai.js' in text:
         assert 'lead-chat-ai.js?v=417c86ca' in text and 'data-bottom="104px"' in text
