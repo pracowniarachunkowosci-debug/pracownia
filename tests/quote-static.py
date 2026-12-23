@@ -114,7 +114,11 @@ for file in html_files:
     if file in ('ksiegowosc-ecommerce.html','ksiegowosc-spolka-z-oo.html'):
         expected=expected.replace('src="assets/js/contact-form.js"', 'src="assets/js/contact-form.js?v=6d766a41"', 1)
     if file=='ksiegowosc-ecommerce.html':
-        assert new==expected,'e-commerce changed outside consent'
+        old_logo='"logo": "https://pracowniarachunkowosci.pl/assets/logo.png"'
+        new_logo='"logo": "https://pracowniarachunkowosci.pl/ig-image.jpg"'
+        assert expected.count(old_logo)==1
+        expected=expected.replace(old_logo,new_logo)
+        assert new==expected,'e-commerce changed outside consent and publisher logo'
     if file=='index.html':
         # The seven URL parameters are now read only on submission.
         snippet = """      var params = new URLSearchParams(window.location.search);
@@ -138,12 +142,14 @@ for file in html_files:
         expected=expected.replace('</head>', '<script defer data-actions-only src="/assets/js/finance.js?v=1890c9bc"></script>\n</head>',1)
     assert after.scripts==HTML(expected).scripts,file+' existing executable scripts changed'
     expected_schema=before.schema
+    if file=='ksiegowosc-ecommerce.html':
+        expected_schema=HTML(expected).schema
     if file=='index.html':
         assert after.links.count('#wycena-spolki') == 1 and 'wycena-spolki' in after.ids
         assert 'href="#wycena-spolki">Poproś o wycenę księgowości</a>' in new
         assert 'class="hp-form-card" id="wycena-spolki" tabindex="-1"' in new
         assert '--growthos-launcher-visibility: hidden' in (ROOT/'assets/css/finance.css').read_text(encoding='utf-8')
-        expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/favicon.png'))
+        expected_schema=json.loads(json.dumps(before.schema).replace('/assets/logo.png','/ig-image.jpg'))
     if file=='oferta.html':
         catalog=next(n for graph in expected_schema for n in graph['@graph'] if n['@type']=='OfferCatalog')
         items=catalog['itemListElement']
