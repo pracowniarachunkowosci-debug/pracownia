@@ -49,4 +49,13 @@
   .quote-intro h2 {font-size:28px;}
   .quote-intro p {font-size:14px;}
 }
+[data-contact-quote], .quote-cit {
+  scroll-margin-top:100px; padding:16px; border:1px solid #e8ddb4; border-radius:12px;
+  background:#fffbed; color:#0d1b2a; font-size:14px; line-height:1.5;
+}
+[data-contact-quote]:focus, .quote-cit:focus {outline:3px solid #1d5cb0; outline-offset:3px;}
+[data-contact-quote] summary {font-weight:700; cursor:pointer;}
+[data-contact-quote] a {text-decoration:underline;}
+.quote-package {margin:0 0 6px; color:#ffdf60; font-weight:800; font-size:15px;}
+.quote-cit {margin:0 0 16px;}
 .contact-quote-text {white-space:pre-line; overflow-wrap:anywhere;}

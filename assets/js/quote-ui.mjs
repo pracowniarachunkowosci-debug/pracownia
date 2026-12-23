@@ -12,6 +12,8 @@ function init(root) {
   const attachment = document.querySelector('[data-contact-quote]');
   const includeQuote = attachment.querySelector('[data-include-quote]');
   const preview = attachment.querySelector('[data-quote-text]');
+  const topic = contact.elements.topic;
+  const citNote = contact.querySelector('#quote-cit');
   const controls = new Map();
   let latest;
   const el = (tag, text, className) => {
@@ -70,7 +72,23 @@ function init(root) {
       preview.textContent = quoteSummary(latest);
     }
   }
+  function syncTopic() {
+    // Keep the calculator and the customer's own message intact.
+    const excluded = topic.value === 'Estoński CIT';
+    if (excluded || includeQuote.disabled) includeQuote.checked = false;
+    includeQuote.disabled = excluded;
+    attachment.hidden = excluded || !preview.textContent;
+    citNote.hidden = !excluded || !preview.textContent;
+    if (citNote.hidden) topic.removeAttribute('aria-describedby');
+    else topic.setAttribute('aria-describedby', citNote.id);
+    if (!attachment.hidden) refresh();
+  }
+  topic.addEventListener('change', syncTopic);
+  window.addEventListener('pageshow', syncTopic);
   function clearAttachment() {
+    citNote.hidden = true;
+    topic.removeAttribute('aria-describedby');
+    includeQuote.disabled = false;
     attachment.hidden = true;
     includeQuote.checked = false;
     attachment.querySelector('details').open = false;
@@ -78,7 +96,8 @@ function init(root) {
   }
   contact.addEventListener('reset', clearAttachment);
   contact.addEventListener('formdata', ({formData}) => {
-    if (!includeQuote.checked || attachment.hidden) return;
+    if (formData.get('topic') === 'Estoński CIT' || topic.value === 'Estoński CIT' ||
+        !includeQuote.checked || includeQuote.disabled || attachment.hidden || latest.status !== 'estimate') return;
     const notes = formData.get('message');
     formData.set('message', notes ? notes + '\n\n' + preview.textContent : preview.textContent);
   });
@@ -87,8 +106,12 @@ function init(root) {
     includeQuote.checked = true;
     refresh();
     if (handoff.disabled) return;
-    contact.elements.message.focus({preventScroll:true});
-    document.getElementById('kontakt').scrollIntoView({block:'start',behavior:'instant'});
+    attachment.querySelector('details').open = false;
+    syncTopic();
+    const target = attachment.hidden ? citNote : attachment;
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start',behavior:'instant'});
   });
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('change', refresh);

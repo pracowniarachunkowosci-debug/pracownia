@@ -1234,7 +1234,7 @@
     }
 
   </style>
-  <script defer src="/assets/js/cookie-settings.js" data-meta></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba" data-booking-label="zmiana_biura_calendly" data-booking-meta data-meta></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -1677,17 +1677,6 @@
         });
       }
 
-      document.querySelectorAll('.js-track-calendly').forEach(function (link) {
-        link.addEventListener('click', function () {
-          if (typeof gtag === 'function') {
-            gtag('event', 'click_calendly', {
-              event_category: 'lead',
-              event_label: 'zmiana_biura_calendly'
-            });
-          }
-          if (typeof fbq === 'function') fbq('track', 'Contact');
-        });
-      });
     });
   </script>
   <!-- GrowthOS public lead chat -->

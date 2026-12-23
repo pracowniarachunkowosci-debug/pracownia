@@ -2,6 +2,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const adsRequest = require('./ads-request.cjs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const tags = process.env.OFFLINE_TAG_DIR;
@@ -12,6 +13,8 @@ const pages = ['/', '/raporty-zarzadcze-controlling.html', '/doswiadczenie.html'
   '/ksiegowosc-spolka-z-oo.html', '/blog/marza-cash-flow-ecommerce.html',
   '/zewnetrzny-dzial-finansowy.html', '/asystent-ksiegowy-ai.html'];
 pages.push('/ksiegowosc-firm-produkcyjnych.html', '/przeglad-ksiag-spolki.html');
+const financePages = ['/', '/ksiegowosc-spolka-z-oo.html', '/oferta.html', '/analizy-finansowe-raportowanie.html', '/zarzadzanie-plynnoscia-finansowa.html',
+  '/partner-finansowy-dla-firm.html', '/automatyzacja-finansow-i-ksiegowosci.html'];
 const privacy = '/polityka-prywatnosci.html#cookie-settings';
 const snapshot = page => page.evaluate(() => {
   const commands = window.dataLayer.filter(x => x[0] === 'consent');
@@ -24,8 +27,11 @@ const snapshot = page => page.evaluate(() => {
   };
 });
 
-async function run(browser, width) {
+async function run(browser, width, group) {
   const context = await browser.newContext({viewport: {width, height: 844}, serviceWorkers: 'block'});
+  if (process.env.CONSENT_TRACE) {
+    await require('./consent-trace.cjs')(context, (process.env.RUN_ID || 'tabs')+'-'+width+'-'+(group.length+1));
+  }
   const tabs = new Map(), hits = [], errors = [];
   let posts = 0, ads = 0;
   context.setDefaultTimeout(10000);
@@ -51,7 +57,7 @@ async function run(browser, width) {
         hits.push({event: pars.get('en'), state: pars.get('gcs'), page: req.frame().page()});
       }
     }
-    if (url.pathname.includes('/pagead/conversion/') && url.searchParams.get('en') === 'conversion') {
+    if (['conversion','1p-conversion'].includes(adsRequest(url))) {
       ads++;
     }
     return route.fulfill({body: '', contentType: 'application/javascript'});
@@ -63,10 +69,22 @@ async function run(browser, width) {
     return page;
   }
   const home = await open('/');
+  await home.bringToFront();
+  await home.waitForLoadState('networkidle');
+  await home.locator('#cookie-banner').waitFor({state:'visible'});
+  await home.locator('#acceptAll').focus();
   await home.locator('#acceptAll').press('Enter');
-  await Promise.all(pages.slice(1).map(open));
+  await home.locator('#cookie-banner').waitFor({state:'hidden'});
+  assert.equal((await snapshot(home)).saved,'all','initial consent must precede opening the other tabs');
+  await Promise.all(group.slice(1).map(open));
   const panel = await open(privacy);
-  const choose = value => panel.locator('[data-choice="' + value + '"]').press('Enter');
+  async function choose(value) {
+    await panel.bringToFront();
+    const option = panel.locator('[data-choice="' + value + '"]');
+    await option.focus();
+    await option.press('Enter');
+    assert.equal((await snapshot(panel)).saved,value,'consent choice in settings');
+  }
   const message = home.locator('#leadForm [name=message]');
   await message.fill('private_marker message');
   const quote = tabs.get('/ksiegowosc-spolka-z-oo.html');
@@ -79,10 +97,31 @@ async function run(browser, width) {
     const granted = choice === 'all';
     if (probe && tags) {
       const event = 'local_check_' + probe;
-      await Promise.all([...tabs.values()].map(page => page.evaluate(([event, measurement]) => {
+      // Storage events and the tag queue run asynchronously in each renderer.
+      // Wait for that tab's update before sending its single diagnostic event.
+      for (const [file,page] of tabs) {
+        const expected = granted ? 'granted' : 'denied';
+        for (let i=0; i<100 && (await snapshot(page)).last?.analytics_storage !== expected; i++) {
+          await home.waitForTimeout(100);
+        }
+        assert.equal((await snapshot(page)).last?.analytics_storage, expected, file+' '+probe);
+      }
+      // On re-grant, let the offline tag finish switching out of cookieless
+      // mode before testing delivery. Do not retry or discard any events.
+      if (probe === 'again') await home.waitForTimeout(2000);
+      const dispatch = page => page.evaluate(([event, measurement]) => {
         function gtag() { window.dataLayer.push(arguments); }
         gtag('event', event, {send_to: measurement});
-      }, [event, measurement])));
+      }, [event, measurement]);
+      if (process.argv.includes('--sequential')) {
+        // Diagnostic comparison only. The default suite remains concurrent.
+        for (const page of tabs.values()) {
+          await page.bringToFront();
+          await dispatch(page);
+        }
+      } else {
+        await Promise.all([...tabs.values()].map(dispatch));
+      }
       for (let i = 0; i < 140 && ![...tabs.values()].every(page => hits.some(x => x.event === event && x.page === page)); i++) {
         await home.waitForTimeout(100);
       }
@@ -95,7 +134,8 @@ async function run(browser, width) {
       if (saved !== choice || fields.some(key => last?.[key] !== expected) ||
           (views && !granted && meta !== 'revoke') || views > 1 || containers > 1 ||
           (probe && tags && (signals.length !== 1 || signals[0] !== (granted ? 'G111' : 'G100')))) {
-        failures.push({file, saved, analytics: last?.analytics_storage, signals, meta, views, containers});
+        const observed=hits.filter(hit=>hit.page===page).map(hit=>[hit.event,hit.state]);
+        failures.push({file, saved, analytics: last?.analytics_storage, signals, meta, views, containers, observed});
       }
     }
     assert.deepEqual(failures, [], String(choice) + ' ' + (probe || 'sync') + ' ' + JSON.stringify(failures));
@@ -142,16 +182,8 @@ async function run(browser, width) {
     await home.waitForTimeout(100);
     await check('all');
   }
-  // Simulate resuming a frozen page which missed storage events, and blocked reads.
-  await home.evaluate(() => {
-    localStorage.setItem('cookieConsent', 'essential');
-    window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
-  });
-  assert.equal((await snapshot(home)).last.analytics_storage, 'denied');
-  await choose('all');
-  await home.waitForTimeout(100);
-  await check('all');
   // A different form submitted after re-grant still emits exactly one successful lead.
+  await quote.bringToFront();
   const company = quote.locator('form[data-contact-form]');
   for (const [name, value] of Object.entries({name:'private_marker', company:'Test', email:'private_marker@example.invalid',
                                                phone:'555123456', message:'private_marker message'})) {
@@ -171,6 +203,9 @@ async function run(browser, width) {
   assert.equal((await snapshot(home)).last.analytics_storage, 'denied');
   if (tags) {
     await home.waitForTimeout(2500);
+    for (let i=0; i<100 && (!ads || !hits.some(hit=>hit.event==='generate_lead')); i++) {
+      await home.waitForTimeout(100);
+    }
     for (const [file, page] of tabs) {
       assert.equal(hits.filter(x => x.page === page && x.event === 'page_view').length, 1, file + ' page_view ' + hits.filter(x => x.page === page && x.event === 'page_view').map(x => x.state));
     }
@@ -179,6 +214,30 @@ async function run(browser, width) {
     assert.ok(leads[0].page === quote);
     assert.equal(ads, 1);
   }
+  // The tag can emit its own page_view for persisted pageshow. This is a
+  // separate lifecycle event, so do not mix it into the one-view-per-load
+  // assertion above. Keep the consent checks and observe any extra hits.
+  await home.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  assert.equal((await snapshot(home)).last.analytics_storage,'granted');
+  const boundary = hits.length;
+  // Simulate resuming a frozen page which missed storage events, after measuring ordinary navigations.
+  await home.evaluate(() => {
+    localStorage.setItem('cookieConsent', 'essential');
+    window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+  });
+  assert.equal((await snapshot(home)).last.analytics_storage, 'denied');
+  await choose('all');
+  await home.waitForTimeout(100);
+  await check('all');
+  if (tags) {
+    const restored = hits.slice(boundary).filter(x=>x.event==='page_view');
+    console.log(width, tabs.size, 'synthetic pageshow views',restored.map(x=>x.state));
+    assert.ok(restored.every(hit=>hit.page===home));
+    assert.ok(restored.length<=1);
+    assert.equal(hits.filter(x=>x.event==='generate_lead').length,1);
+    assert.equal(ads,1);
+  }
+  assert.equal(posts,2);
   assert.deepEqual(errors, []);
   console.log(width, tabs.size, 'tabs PASS', tags ? 'G111 -> G100 -> G111' : 'dataLayer');
   await context.close();
@@ -188,9 +247,12 @@ async function run(browser, width) {
   const browser = await chromium.launch({channel: process.env.QUOTE_BROWSER_CHANNEL || undefined});
   try {
     for (const width of [390, 1440]) {
-      try { await run(browser, width); } catch (error) {
-        console.error(width, error);
-        process.exitCode = 1;
+      // Keep the original suite intact and repeat every assertion for the finance pages.
+      for (const group of [pages, financePages]) {
+        try { await run(browser, width, group); } catch (error) {
+          console.error(width, error);
+          process.exitCode = 1;
+        }
       }
     }
   } finally { await browser.close(); }

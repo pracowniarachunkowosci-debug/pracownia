@@ -120,6 +120,24 @@
     } catch { /* Legacy keys are never read. */ }
   }
 
+  // The link always navigates. Re-read consent even if another tab's
+  // storage event is still queued. No replay on a later grant.
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href^="https://bookings.cloud.microsoft/book/"]');
+    if (!link) return;
+    sync();
+    if (!current) return;
+    const details = {
+      event_category: 'engagement',
+      event_label: options.bookingLabel === 'href' ? link.href : options.bookingLabel || location.pathname
+    };
+    if ('bookingLocation' in options) details.cta_location = link.dataset.ctaLocation || 'footer';
+    gtag('event', 'click_calendly', details);
+    if ('bookingMeta' in options && link.classList.contains('js-track-calendly') && typeof window.fbq === 'function') {
+      window.fbq('track', 'Contact');
+    }
+  });
+
   if (!googleLoaded) consent('default', false);
   document.getElementById('acceptAll')?.addEventListener('click', () => choose('all'));
   document.getElementById('acceptEssential')?.addEventListener('click', () => choose('essential'));

@@ -328,7 +328,7 @@
   ]
 }
   </script>
-  <script defer src="/assets/js/cookie-settings.js"></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -676,7 +676,6 @@
     const yearEl=document.getElementById('year');if(yearEl)yearEl.textContent=new Date().getFullYear();
     const burger=document.querySelector('.burger');const menu=document.getElementById('mainMenu');
     if(burger&&menu){burger.addEventListener('click',()=>{const isOpen=menu.classList.toggle('is-active');burger.setAttribute('aria-expanded',isOpen?'true':'false');burger.setAttribute('aria-label',isOpen?'Zamknij menu':'Otwórz menu')});menu.querySelectorAll('a').forEach(link=>{link.addEventListener('click',()=>{menu.classList.remove('is-active');burger.setAttribute('aria-expanded','false');burger.setAttribute('aria-label','Otwórz menu')})})}
-    document.querySelectorAll('.js-track-calendly').forEach(link=>{link.addEventListener('click',()=>{if(typeof gtag==='function'){gtag('event','click_calendly',{event_category:'lead',event_label:window.location.pathname})}})})
   </script>
   <!-- GrowthOS public lead chat -->
   <script

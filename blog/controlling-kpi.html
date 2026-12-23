@@ -931,7 +931,7 @@
       {
         "@type":"Question",
         "name":"Co powinien zawierać raport zarządczy dla spółki z o.o.?",
-        "acceptedAnswer":{"@type":"Answer","text":"Raport zarządczy powinien pokazywać wynik, przychody, koszty, marżę, cash flow, należności, zobowiązania, podatki oraz najważniejsze odchylenia od poprzednich miesięcy lub planu. Zakres raportu warto dopasować do modelu działalności spółki."}
+        "acceptedAnswer":{"@type":"Answer","text":"Raport powinien pokazywać wynik, przychody, koszty, marżę, cash flow, należności, zobowiązania, podatki oraz najważniejsze odchylenia od poprzednich miesięcy lub planu. Zakres raportu warto dopasować do modelu działalności spółki."}
       },
       {
         "@type":"Question",
@@ -956,7 +956,9 @@
     ]
   }
   </script>
-  <script defer src="/assets/js/cookie-settings.js"></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba"></script>
+  <link rel="stylesheet" href="/assets/css/finance.css?v=4d14d2d3" />
+  <script defer data-actions-only src="/assets/js/finance.js?v=5d7ddf0e"></script>
 </head>
 
 <body>
@@ -1201,7 +1203,8 @@
             </ol>
 
             <div class="note">
-              <strong>Zobacz, jak można pokazać dane zarządowi</strong>
+              <strong>Jak zarząd może porównać dwa projekty?</strong>
+              <p><a class="offer-link" href="/raporty-zarzadcze-controlling.html#przykladowy-raport">Sprawdź marże w przykładowym raporcie</a></p>
               <p>Nasz <a class="js-track-demo" href="https://pracowniarachunkowosci-debug.github.io/Accounting-Office-Automation/demo.html" target="_blank" rel="noopener noreferrer">panel demonstracyjny raportowania</a> przedstawia przykładowy układ kokpitu finansowego. Zawiera osobny zestaw fikcyjnych danych; nie jest raportem klienta ani odwzorowaniem powyższych kwot.</p>
             </div>
             <p>Podstawą takiego raportu są dane przypisane do projektów i uzgodnione rozrachunki. Zobacz, jak łączymy je z <a href="/ksiegowosc-firm-uslugowych.html">księgowością firm usługowych</a>.</p>
@@ -1211,7 +1214,7 @@
             <h2>Jak wdrożyć raportowanie zarządcze bez chaosu?</h2>
             <p>
               Wdrożenie raportów nie musi zaczynać się od rozbudowanego systemu BI. Często lepiej zacząć od prostego,
-              powtarzalnego raportu miesięcznego, który odpowiada na najważniejsze pytania zarządu. Zobacz <a href="../raporty-zarzadcze-controlling.html">raportowanie zarządcze w praktyce</a> — zakres zaczyna się od decyzji, które zarząd chce podejmować na podstawie danych.
+              powtarzalnego raportu miesięcznego, który odpowiada na najważniejsze pytania zarządu.
             </p>
 
             <div class="steps">
@@ -1533,16 +1536,6 @@
         });
       });
     }
-    document.querySelectorAll('.js-track-calendly').forEach(link => {
-      link.addEventListener('click', () => {
-        if (typeof gtag === 'function') {
-          gtag('event', 'click_calendly', {
-            event_category: 'lead',
-            event_label: window.location.pathname
-          });
-        }
-      });
-    });
   </script>
   <!-- GrowthOS public lead chat -->
   <script

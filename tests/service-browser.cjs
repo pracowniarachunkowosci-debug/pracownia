@@ -1,16 +1,22 @@
 // Local files and stubbed requests only. Optional offline tag fixtures stay outside this repository.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const adsRequest = require('./ads-request.cjs');
 const path = require('node:path');
 const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '..');
 const origin = 'https://pracowniarachunkowosci.pl';
 const tags = process.env.OFFLINE_TAG_DIR;
 const measurement = fs.readFileSync(path.join(root, 'ksiegowosc-spolka-z-oo.html'), 'utf8').match(/gtag\/js\?id=(G-[A-Z0-9]+)/)[1];
+const finance = ['analiza-finansowa', 'plynnosc-finansowa', 'partner-finansowy', 'automatyzacja-finansow'];
 const cases = [
   ['produkcja', 'Księgowość firmy produkcyjnej', 'ksiegowosc-firm-produkcyjnych', 'Zapytaj o księgowość firmy produkcyjnej'],
   ['przeglad-ksiag', 'Przegląd ksiąg spółki', 'przeglad-ksiag-spolki', 'Zapytaj o przegląd ksiąg'],
   ['raport-zarzadu', 'Raport dla zarządu', 'raporty-zarzadcze-controlling', 'Zapytaj o raport dla zarządu'],
+  ['analiza-finansowa', 'Jednorazowa analiza finansowa', 'analizy-finansowe-raportowanie', 'Zapytaj o jednorazową analizę'],
+  ['plynnosc-finansowa', 'Prognoza płynności finansowej', 'zarzadzanie-plynnoscia-finansowa', 'Porozmawiajmy o płynności spółki'],
+  ['partner-finansowy', 'Partner finansowy dla zarządu', 'partner-finansowy-dla-firm', 'Omówmy wsparcie dla zarządu'],
+  ['automatyzacja-finansow', 'Automatyzacja finansów i księgowości', 'automatyzacja-finansow-i-ksiegowosci', 'Opowiedz o procesie do usprawnienia'],
   ['zmiana-biura-2027', 'Zmiana biura rachunkowego od stycznia 2027'],
   ['uslugi-b2b', 'Księgowość firmy usługowej'],
   ['constructor', 'Strona główna'],
@@ -49,7 +55,7 @@ const cases = [
             if (new URLSearchParams(url.search + '&' + line).get('en') === 'generate_lead') events.push('GA4');
           }
         }
-        if (url.pathname.includes('/pagead/conversion/') && url.searchParams.get('en') === 'conversion') events.push('Ads');
+        if (['conversion','1p-conversion'].includes(adsRequest(url))) events.push('Ads');
         return route.fulfill({body: '', contentType: 'application/javascript'});
       });
       const leads = () => page.evaluate(() => (window.dataLayer || []).filter(x => x.event === 'web3forms_success'));
@@ -59,13 +65,14 @@ const cases = [
       await page.goto(origin + '/');
       await page.locator('#acceptEssential').press('Enter');
       for (const [service, subject, slug, label] of cases) {
-        const granted = ['produkcja','przeglad-ksiag','raport-zarzadu','zmiana-biura-2027'].includes(service);
+        const granted = [...finance, 'produkcja','przeglad-ksiag','raport-zarzadu','zmiana-biura-2027'].includes(service);
         await consent(granted ? 'all' : 'essential');
         posts.length = events.length = 0;
         const dest = '/?service=' + service + '#kontakt';
         if (slug) {
           await page.goto(origin + '/oferta.html#pakiety');
-          await page.locator('#pakiety a[href="/' + slug + '.html"]').press('Enter');
+          const section = finance.includes(service) ? '#raporty' : '#pakiety';
+          await page.locator(section + ' a[href="/' + slug + '.html"]').press('Enter');
           await page.waitForURL(origin + '/' + slug + '.html');
           await page.getByRole('link', {name: label, exact: true}).first().press('Enter');
           await page.waitForURL(origin + dest);
@@ -78,7 +85,7 @@ const cases = [
         await form.locator('[name=phone]').fill('555123456');
         await form.locator('[name=message]').fill('private_marker message');
         await form.locator('[name=consent]').check();
-        if (service === 'produkcja') {
+        if (service === 'produkcja' || finance.includes(service)) {
           for (mode of ['http', 'false', 'string', 'invalid', 'offline']) {
             const count = posts.length;
             await doubleSubmit();

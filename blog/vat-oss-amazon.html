@@ -1782,7 +1782,7 @@
   ]
 }
   </script>
-  <script defer src="/assets/js/cookie-settings.js" data-meta></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba" data-booking-label="vat_oss_article_calendly" data-booking-meta data-meta></script>
 </head>
 
 <body>
@@ -2220,17 +2220,6 @@
         });
       }
 
-      document.querySelectorAll('.js-track-calendly').forEach(function (link) {
-        link.addEventListener('click', function () {
-          if (typeof gtag === 'function') {
-            gtag('event', 'click_calendly', {
-              event_category: 'lead',
-              event_label: 'vat_oss_article_calendly'
-            });
-          }
-          if (typeof fbq === 'function') fbq('track', 'Contact');
-        });
-      });
     });
   </script>
   <!-- GrowthOS public lead chat -->

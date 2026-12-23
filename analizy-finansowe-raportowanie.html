@@ -350,7 +350,7 @@
       "name": "Czy analiza wymaga zmiany biura rachunkowego?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nie zawsze. Możemy pracować na danych przygotowanych przez obecne biuro, pod warunkiem że są kompletne i wystarczają do odpowiedzi na pytania zarządu."
+        "text": "Możesz zachować obecne biuro. Przed wyceną sprawdzimy, czy jego dane wystarczą do odpowiedzi na pytanie zarządu."
       }
     },
     {
@@ -364,7 +364,9 @@
   ]
 }
   </script>
-  <script defer src="/assets/js/cookie-settings.js"></script>
+  <script defer src="/assets/js/cookie-settings.js?v=9c72a2ba" data-booking-label="analiza_finansowa_calendly"></script>
+  <link rel="stylesheet" href="/assets/css/finance.css?v=4d14d2d3">
+  <script defer src="/assets/js/finance.js?v=5d7ddf0e"></script>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC88L2GJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -387,7 +389,7 @@
           <li><a href="/raporty-zarzadcze-controlling.html">Raporty zarządcze</a></li>
           <li><a href="/blog/">Blog</a></li>
           <li><a class="panel" href="https://konto.insert.com.pl/#/login" target="_blank" rel="noopener">Panel klienta</a></li>
-          <li><a class="contact" href="/#kontakt">Kontakt</a></li>
+          <li><a class="contact" href="/?service=analiza-finansowa#kontakt">Kontakt</a></li>
         </ul>
       </nav>
     </div>
@@ -399,9 +401,11 @@
         <div>
           <span class="badge">Jednorazowa diagnoza finansów firmy</span>
           <h1>Analiza finansowa firmy: <span class="highlight">gdzie zarabiasz, gdzie tracisz i co dzieje się z gotówką</span>.</h1>
-          <p class="lead">Porządkujemy dane i odpowiadamy na konkretne pytania zarządu: które obszary są rentowne, co obciąża cash-flow, gdzie rosną koszty i jakie ryzyka wymagają decyzji.</p>
+          <p class="lead">Które projekty zarobiły na siebie w ostatnim kwartale? Ustalamy jedno pytanie, okres i sposób liczenia kosztów. Otrzymujesz odpowiedź z listą działań, bez abonamentu i bez zmiany księgowości.</p>
           <div class="hero__cta">
-            <a class="btn btn--yellow js-track-calendly" href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" target="_blank" rel="noopener noreferrer">Omów cel analizy</a>
+            <a class="btn btn--yellow" href="/?service=analiza-finansowa#kontakt">Zapytaj o jednorazową analizę</a>
+            <a class="btn btn--light" href="#przyklad">Porównaj dwa projekty</a>
+            <a class="btn btn--light js-track-calendly" href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" target="_blank" rel="noopener noreferrer">Omów cel analizy</a>
             <a class="btn btn--light" href="#zakres">Zobacz zakres</a>
           </div>
         </div>
@@ -459,6 +463,25 @@
             <p>Wskazujemy zależności, braki danych i sytuacje, które mogą zaburzać rentowność, płynność lub wiarygodność wyniku.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section fin-block" id="przyklad">
+      <div class="container">
+        <div class="head"><p class="eyebrow">Dane demonstracyjne · liczby fikcyjne</p>
+          <h2>Który projekt warto przedłużyć?</h2>
+          <p>W obu projektach przychody są równe. Sprawdzamy, ile pozostaje po pokryciu pracy zespołu i usług podwykonawców.</p>
+        </div>
+        <table class="fin-table">
+          <caption>Jeden kwartał · kwoty w tys. zł · przed uzupełnieniem godzin</caption>
+          <thead><tr><th scope="col">Projekt</th><th scope="col">Przychody</th><th scope="col">Koszty bezpośrednie</th><th scope="col">Marża kwotowa</th><th scope="col">Marża w %</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td data-label="Przychody">100</td><td data-label="Koszty bezpośrednie">70</td><td data-label="Marża kwotowa">30</td><td data-label="Marża w %">30%</td></tr>
+            <tr><th scope="row">B</th><td data-label="Przychody">100</td><td data-label="Koszty bezpośrednie">90</td><td data-label="Marża kwotowa">10</td><td data-label="Marża w %">10%</td></tr>
+          </tbody>
+        </table>
+        <p class="fin-note"><strong>Luka w danych.</strong> Zespół nie przypisał części godzin do projektów. Każde dodatkowe 1 tys. zł kosztu pracy przypisane do projektu B obniży jego marżę o 1 pkt proc. Przed odnowieniem umowy uzupełnij godziny i sprawdź, czy dodatkowe prace były objęte ceną. Marża z tabeli nie uwzględnia kosztów wspólnych.</p>
+        <p>Jeśli podobna decyzja wraca co miesiąc, ustalmy stałe oznaczenia projektów i porównujmy wykonanie z budżetem w ramach <a href="/raporty-zarzadcze-controlling.html#cykl">cyklicznego controllingu</a>.</p>
       </div>
     </section>
 
@@ -540,7 +563,7 @@
           <p>Rozdzielamy diagnozę konkretnego problemu od regularnego monitorowania sytuacji firmy.</p>
         </div>
 
-        <div style="overflow-x:auto;">
+        <div style="overflow-x:auto;" role="region" aria-label="Analiza jednorazowa i raportowanie cykliczne" tabindex="0">
           <table class="comparison">
             <thead>
               <tr>
@@ -593,7 +616,7 @@
           </details>
           <details>
             <summary>Czy analiza wymaga zmiany biura rachunkowego?</summary>
-            <p>Nie zawsze. Możemy pracować na danych przygotowanych przez obecne biuro, pod warunkiem że są kompletne i wystarczają do odpowiedzi na pytania zarządu.</p>
+            <p>Możesz zachować obecne biuro. Przed wyceną sprawdzimy, czy jego dane wystarczą do odpowiedzi na pytanie zarządu.</p>
           </details>
           <details>
             <summary>Czy analiza kończy się wdrożeniem raportów?</summary>
@@ -609,7 +632,7 @@
           <div>
             <h2>Masz dane, ale nadal nie widzisz odpowiedzi?</h2>
             <p>Umów krótką rozmowę. Ustalimy, jakie pytania ma rozwiązać analiza i czy dostępne dane pozwalają przygotować rzetelne wnioski.</p>
-            <p>Możesz też <a href="/#kontakt">wysłać zapytanie przez formularz</a>.</p>
+            <p>Możesz też <a href="/?service=analiza-finansowa#kontakt">wysłać zapytanie przez formularz</a>.</p>
           </div>
           <a class="btn btn--yellow js-track-calendly" href="https://bookings.cloud.microsoft/book/PracowniaRachunkowoci@accounting-lab.pl/?ismsaljsauthenabled" target="_blank" rel="noopener noreferrer">Umów konsultację</a>
         </div>
@@ -680,23 +703,12 @@
         });
       }
 
-      document.querySelectorAll('.js-track-calendly').forEach(function (link) {
-        link.addEventListener('click', function () {
-          if (typeof gtag === 'function') {
-            gtag('event', 'click_calendly', {
-              event_category: 'lead',
-              event_label: 'analiza_finansowa_calendly'
-            });
-          }
-          if (typeof fbq === 'function') fbq('track', 'Contact');
-        });
-      });
     });
   </script>
   <!-- GrowthOS public lead chat -->
   <script
     async
-    src="https://growthos-mu.vercel.app/lead-chat-ai.js"
+    src="https://growthos-mu.vercel.app/lead-chat-ai.js?v=417c86ca"
     data-api-base="https://growthos-mu.vercel.app"
     data-privacy-url="https://pracowniarachunkowosci.pl/polityka-prywatnosci.html"
     data-bottom="104px"

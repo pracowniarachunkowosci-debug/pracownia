@@ -15,27 +15,6 @@
     });
   }
 
-  // The mobile launcher is 45px tall. Keep it off the homepage buttons and fields
-  // with a small margin. An already open chat panel stays usable.
-  function keepActionsClear() {
-    var chat = document.querySelector('script[data-bottom][src*="lead-chat"]');
-    if (!chat) return;
-    var offset = parseFloat(chat.dataset.bottom);
-    var actions = document.querySelectorAll('.hp-hero__cta, .hp-form-card');
-    var mobile = window.matchMedia('(max-width: 820px)');
-    function update() {
-      var bottom = window.innerHeight - offset;
-      var overlap = mobile.matches && Array.prototype.some.call(actions, function (element) {
-        var box = element.getBoundingClientRect();
-        return box.top < bottom + 8 && box.bottom > bottom - 45 - 8;
-      });
-      document.documentElement.classList.toggle('hp-clear-actions', overlap);
-    }
-    update();
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, {passive: true});
-  }
-
   function initForm(form, contract) {
     var service = form.dataset.contactForm === 'home' ? new URLSearchParams(window.location.search).get('service') : null;
     var contexts = {
@@ -45,7 +24,11 @@
         topic: 'Zewnętrzny dział finansowy',
         subject: 'Zewnętrzny dział finansowy - nowe zapytanie',
         className: 'hp-contact--zdf',
-        note: 'Zapytanie o zewnętrzny dział finansowy. Pełna księgowość: zgłoszenia na start od stycznia 2027, z terminem potwierdzanym po ocenie dokumentów. Raportowanie, controlling i audyt możemy omówić osobno.'
+        financial: true,
+        heading: 'Jakiego wsparcia potrzebuje zarząd?',
+        intro: 'Możesz zachować obecne biuro lub zapytać też o prowadzenie ksiąg.',
+        placeholder: 'Np. Księgi prowadzi nasze biuro. Potrzebujemy co miesiąc porównać koszty oddziałów.',
+        note: 'Napisz, kto prowadzi księgi i jakiej informacji brakuje do decyzji.'
       },
       'zmiana-biura-2027': {
         source: 'zmiana-biura-2027',
@@ -81,7 +64,64 @@
         topic: 'Raport dla zarządu',
         subject: 'Raport dla zarządu - nowe zapytanie',
         className: 'hp-contact--inquiry',
-        note: 'Jaki przekrój Cię interesuje (np. projekt, oddział lub zlecenie)? Z jakich źródeł możesz przekazać dane? Podaj częstotliwość i oczekiwany termin raportu. Napisz, czy zachowujesz obecną księgowość.'
+        financial: true,
+        heading: 'Omówmy raport dla zarządu',
+        intro: 'Ustalmy, co chcesz sprawdzać po zamknięciu każdego miesiąca.',
+        placeholder: 'Np. Chcemy co miesiąc widzieć marże projektów i przyczyny odchyleń od planu.',
+        note: 'Wskaż, czy porównujemy projekty, oddziały czy produkty. Podaj oczekiwaną częstotliwość.'
+      },
+      'analiza-finansowa': {
+        label: 'Zapytanie o usługę – Jednorazowa analiza finansowa',
+        topic: 'Jednorazowa analiza finansowa',
+        subject: 'Jednorazowa analiza finansowa - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        financial: true,
+        heading: 'Jakie pytanie ma rozstrzygnąć analiza?',
+        intro: 'Skupimy się na jednej decyzji i wybranym okresie.',
+        placeholder: 'Np. Które projekty w ostatnim kwartale pokryły koszty pracy zespołu?',
+        note: 'Opisz, co chcesz porównać i za jaki okres. Bez nazw klientów i dokumentów.'
+      },
+      'plynnosc-finansowa': {
+        label: 'Zapytanie o usługę – Prognoza płynności finansowej',
+        topic: 'Prognoza płynności finansowej',
+        subject: 'Prognoza płynności finansowej - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        financial: true,
+        heading: 'Omówmy prognozę płynności Twojej spółki',
+        intro: 'Sprawdźmy, w których tygodniach może zabraknąć gotówki na płatności.',
+        placeholder: 'Np. Wypłaty przypadają przed wpływem z dużej faktury. Co jeśli przelew opóźni się o dwa tygodnie?',
+        note: 'Wskaż najbliższe terminy dużych wydatków i niepewne wpływy. Nie przesyłaj wyciągów.'
+      },
+      'partner-finansowy': {
+        label: 'Zapytanie o usługę – Partner finansowy dla zarządu',
+        topic: 'Partner finansowy dla zarządu',
+        subject: 'Partner finansowy dla zarządu - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        financial: true,
+        heading: 'Jaką decyzję rozważa zarząd?',
+        intro: 'Porównamy możliwe warianty i ich wpływ na budżet oraz rentowność.',
+        placeholder: 'Np. Chcemy ustalić cenę na kolejny okres kontraktu po wzroście kosztów materiałów.',
+        note: 'Opisz dostępne warianty, założenia budżetu i termin decyzji.'
+      },
+      'automatyzacja-finansow': {
+        label: 'Zapytanie o usługę – Automatyzacja finansów i księgowości',
+        topic: 'Automatyzacja finansów i księgowości',
+        subject: 'Automatyzacja finansów i księgowości - nowe zapytanie',
+        className: 'hp-contact--inquiry',
+        financial: true,
+        heading: 'Które uzgodnienie chcesz usprawnić?',
+        intro: 'Zacznijmy od jednej powtarzalnej czynności w finansach lub księgowości.',
+        placeholder: 'Np. Ręcznie łączymy wypłaty operatora z zamówieniami. Najwięcej czasu zajmują zwroty.',
+        note: 'Opisz kroki, liczbę pozycji i typowe rozbieżności. Wystarczą nazwy rodzajów eksportów, bez plików.'
+      },
+      'estonski-cit': {
+        label: 'Wycena księgowości na estońskim CIT',
+        topic: 'Estoński CIT',
+        subject: 'Estoński CIT - nowe zapytanie',
+        heading: 'Wyceń księgowość na estońskim CIT',
+        intro: 'Ustalmy, czy spółka potrzebuje bieżącej obsługi, czy dopiero planuje przejście.',
+        placeholder: 'Np. Jesteśmy już na estońskim CIT. Chcemy co miesiąc uzgadniać wypłaty dla wspólników.',
+        note: 'Opisz skalę działalności, planowany termin i rodzaje rozliczeń ze wspólnikami. Pomiń dane osobowe i dokumenty.'
       },
       'wycena-spolki': {
         label: 'Wstępna wycena księgowości spółki',
@@ -95,42 +135,125 @@
     // New inquiry contexts change the email topic and instructions only; keep existing analytics sources.
     var source = context && context.source ? context.source : contract.source;
     if (form.elements.inquiry_source) form.elements.inquiry_source.value = source;
-    var note = document.querySelector('.hp-form-note');
-    function applyContext(details) {
-      form.setAttribute('aria-label', details.label);
-      if (form.elements.topic) form.elements.topic.value = details.topic;
-      if (form.elements.subject) form.elements.subject.value = details.subject;
-      if (note) note.textContent = details.note;
+    var topic = form.elements.topic;
+    var documents = form.elements.documents;
+    var home = form.dataset.contactForm === 'home';
+    var initialSubject = form.elements.subject.value;
+    var topicChanged = false;
+
+    function selectedContext() {
+      if (!topic) return null;
+      if (topic.value === 'Controlling i raporty zarządcze' || topic.value === 'Raporty zarządcze / controlling') {
+        return contexts['raport-zarzadu'];
+      }
+      return Object.values(contexts).find(function (entry) { return entry.topic === topic.value; });
     }
 
-    if (context) {
-      applyContext(context);
-      if (note) note.setAttribute('tabindex', '-1');
-      function showContact() {
-        // Avoid a long smooth scroll through the homepage; do not interrupt someone already using it.
-        if (!note || window.location.hash !== '#kontakt' || document.activeElement !== document.body) return;
-        var contactSection = document.getElementById('kontakt');
-        if (!contactSection) return;
-        contactSection.scrollIntoView({behavior: 'instant', block: 'start'});
-        note.focus({preventScroll: true});
+    function updateTopic() {
+      var details = selectedContext();
+      var financial = !!(details && details.financial);
+      if (documents) {
+        documents.disabled = financial;
+        documents.parentElement.hidden = financial;
+        if (home) documents.parentElement.parentElement.classList.toggle('hp-topic-only', financial);
       }
-      if (document.readyState === 'complete') showContact();
-      else window.addEventListener('load', showContact, {once: true});
-      var contact = document.querySelector('.hp-contact');
-      if (contact) contact.classList.add(context.className);
-    } else if (form.dataset.contactForm === 'home' && form.elements.topic) {
-      // Preserve a more specific service or a topic already selected by the visitor.
-      var topicChanged = false;
-      form.elements.topic.addEventListener('change', function () { topicChanged = true; });
+      if (!home) return;
+      var content = details && details.heading ? details : defaults;
+      heading.textContent = content.heading;
+      intro.textContent = content.intro;
+      form.elements.message.placeholder = content.placeholder;
+      note.textContent = details ? details.note : defaults.note;
+      form.elements.subject.value = details ? details.subject : initialSubject;
+      if (details) form.setAttribute('aria-label', details.label);
+      else form.removeAttribute('aria-label');
+    }
+
+    function applyContext(details) {
+      topic.value = details.topic;
+      updateTopic();
+    }
+
+    if (topic) {
+      form.elements.topic.addEventListener('change', function () {
+        topicChanged = true;
+        updateTopic();
+      });
+    }
+    if (home) {
+      var heading = document.querySelector('.hp-contact__intro h2');
+      var intro = document.querySelector('.hp-contact__intro .hp-copy');
+      var note = document.querySelector('.hp-form-note');
+      var defaults = {heading: heading.textContent, intro: intro.textContent,
+        placeholder: form.elements.message.placeholder, note: note.textContent};
+
+      var choice = document.querySelector('.hp-topic-choice');
+      var initialTopic = topic.value;
+      var edited = false;
+      form.addEventListener('input', function () { edited = true; });
+      form.addEventListener('change', function () {
+        edited = true;
+        choice.hidden = true;
+      });
+
       function applyQuoteTopic() {
-        if (window.location.hash === '#wycena-spolki' && !topicChanged) {
-          applyContext(contexts['wycena-spolki']);
+        var wantsQuote = window.location.hash === '#wycena-spolki';
+        choice.hidden = true;
+        if (edited || topicChanged) {
+          if (wantsQuote && topic.value !== contexts['wycena-spolki'].topic) {
+            choice.querySelector('[data-current-topic]').textContent = topic.value;
+            choice.hidden = false;
+            choice.querySelector('[data-keep-topic]').focus({preventScroll: true});
+          }
+          return;
+        }
+        if (wantsQuote) applyContext(contexts['wycena-spolki']);
+        else if (context) applyContext(context);
+        else {
+          topic.value = initialTopic;
+          updateTopic();
         }
       }
+      choice.addEventListener('click', function (event) {
+        if (!event.target.closest('button')) return;
+        if (event.target.closest('[data-use-quote]')) applyContext(contexts['wycena-spolki']);
+        topicChanged = true;
+        choice.hidden = true;
+        note.focus({preventScroll:true});
+      });
+      // A repeated fragment click does not fire hashchange.
+      document.querySelector('a[href="#wycena-spolki"]').addEventListener('click', function (event) {
+        if (location.hash === '#wycena-spolki' && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          requestAnimationFrame(applyQuoteTopic);
+        }
+      });
+      function showContact() {
+        if (location.hash !== '#kontakt' || form.contains(document.activeElement)) return;
+        document.getElementById('kontakt').scrollIntoView({behavior: 'instant', block: 'start'});
+        note.focus({preventScroll: true});
+      }
       applyQuoteTopic();
-      window.addEventListener('hashchange', applyQuoteTopic);
+      window.addEventListener('hashchange', function () { applyQuoteTopic(); showContact(); });
+      window.addEventListener('load', showContact, {once:true});
     }
-    if (form.dataset.contactForm === 'home') keepActionsClear();
+    updateTopic();
+    window.addEventListener('pageshow', updateTopic);
+
+    // Rebuild attribution for each actual submission, including a retry after revocation.
+    // The formdata event covers both FormData(form) and native submission.
+    form.addEventListener('formdata', function (event) {
+      var data = event.formData;
+      var selected = selectedContext();
+      var financial = !!(selected && selected.financial);
+      if (home) data.set('subject', selected ? selected.subject : initialSubject);
+      if (financial || !data.get('documents')) data.delete('documents');
+      var allowed = false;
+      try { allowed = localStorage.getItem('cookieConsent') === 'all'; } catch (error) { /* Deny. */ }
+      var params = new URLSearchParams(location.search);
+      ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'].forEach(function (key) {
+        data.delete(key);
+        if (!financial && allowed && params.get(key)) data.set(key, params.get(key));
+      });
+    });
     // Without these APIs the unchanged action/method still submit directly to Web3Forms.
     if (!window.fetch || !window.FormData || !window.AbortController) return;
     var button = form.querySelector('button[type="submit"]');
