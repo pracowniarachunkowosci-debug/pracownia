@@ -29,6 +29,9 @@ const snapshot = page => page.evaluate(() => {
 
 async function run(browser, width, group) {
   const context = await browser.newContext({viewport: {width, height: 844}, serviceWorkers: 'block'});
+  if (process.env.CONSENT_TRACE) {
+    await require('./consent-trace.cjs')(context, (process.env.RUN_ID || 'tabs')+'-'+width+'-'+(group.length+1));
+  }
   const tabs = new Map(), hits = [], errors = [];
   let posts = 0, ads = 0;
   context.setDefaultTimeout(10000);
@@ -106,10 +109,19 @@ async function run(browser, width, group) {
       // On re-grant, let the offline tag finish switching out of cookieless
       // mode before testing delivery. Do not retry or discard any events.
       if (probe === 'again') await home.waitForTimeout(2000);
-      await Promise.all([...tabs.values()].map(page => page.evaluate(([event, measurement]) => {
+      const dispatch = page => page.evaluate(([event, measurement]) => {
         function gtag() { window.dataLayer.push(arguments); }
         gtag('event', event, {send_to: measurement});
-      }, [event, measurement])));
+      }, [event, measurement]);
+      if (process.argv.includes('--sequential')) {
+        // Diagnostic comparison only. The default suite remains concurrent.
+        for (const page of tabs.values()) {
+          await page.bringToFront();
+          await dispatch(page);
+        }
+      } else {
+        await Promise.all([...tabs.values()].map(dispatch));
+      }
       for (let i = 0; i < 140 && ![...tabs.values()].every(page => hits.some(x => x.event === event && x.page === page)); i++) {
         await home.waitForTimeout(100);
       }
@@ -170,15 +182,6 @@ async function run(browser, width, group) {
     await home.waitForTimeout(100);
     await check('all');
   }
-  // Simulate resuming a frozen page which missed storage events, and blocked reads.
-  await home.evaluate(() => {
-    localStorage.setItem('cookieConsent', 'essential');
-    window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
-  });
-  assert.equal((await snapshot(home)).last.analytics_storage, 'denied');
-  await choose('all');
-  await home.waitForTimeout(100);
-  await check('all');
   // A different form submitted after re-grant still emits exactly one successful lead.
   await quote.bringToFront();
   const company = quote.locator('form[data-contact-form]');
@@ -211,6 +214,30 @@ async function run(browser, width, group) {
     assert.ok(leads[0].page === quote);
     assert.equal(ads, 1);
   }
+  // The tag can emit its own page_view for persisted pageshow. This is a
+  // separate lifecycle event, so do not mix it into the one-view-per-load
+  // assertion above. Keep the consent checks and observe any extra hits.
+  await home.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  assert.equal((await snapshot(home)).last.analytics_storage,'granted');
+  const boundary = hits.length;
+  // Simulate resuming a frozen page which missed storage events, after measuring ordinary navigations.
+  await home.evaluate(() => {
+    localStorage.setItem('cookieConsent', 'essential');
+    window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+  });
+  assert.equal((await snapshot(home)).last.analytics_storage, 'denied');
+  await choose('all');
+  await home.waitForTimeout(100);
+  await check('all');
+  if (tags) {
+    const restored = hits.slice(boundary).filter(x=>x.event==='page_view');
+    console.log(width, tabs.size, 'synthetic pageshow views',restored.map(x=>x.state));
+    assert.ok(restored.every(hit=>hit.page===home));
+    assert.ok(restored.length<=1);
+    assert.equal(hits.filter(x=>x.event==='generate_lead').length,1);
+    assert.equal(ads,1);
+  }
+  assert.equal(posts,2);
   assert.deepEqual(errors, []);
   console.log(width, tabs.size, 'tabs PASS', tags ? 'G111 -> G100 -> G111' : 'dataLayer');
   await context.close();
